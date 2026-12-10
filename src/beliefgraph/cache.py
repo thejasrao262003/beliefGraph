@@ -23,6 +23,8 @@ class CachedLLM:
         # prompt is revised (the revised text alone changes its own calls' keys).
         mode = {False: "|no-thinking", True: "|thinking"}.get(getattr(self.llm, "thinking", None), "")
         mode += "|json" if getattr(self.llm, "json_mode", False) else ""
+        if getattr(self.llm, "thinking", None) and getattr(self.llm, "thinking_budget", None):
+            mode += f"|think-budget{self.llm.thinking_budget}"
         key = hashlib.sha256(f"{_KEY_PREFIX}|{getattr(self.llm, 'model', '')}{mode}|{system}|{message}"
                              .encode()).hexdigest()[:16]
         path = self.raw_dir / f"{note.replace(' ', '.')}.{key}.json"

@@ -104,6 +104,12 @@ def main() -> None:
     ap.add_argument("--json-mode", action="store_true", help="constrain answers to valid JSON (OpenAI-compatible servers)")
     ap.add_argument("--thinking", default="default", choices=["default", "on", "off"],
                     help="self-hosted Qwen-style models: force thinking on/off (same for every method)")
+    ap.add_argument("--direct-thinking", action="store_true",
+                    help="whole-store baseline only: thinking on (reasoning mode); BeliefGraph keeps --thinking")
+    ap.add_argument("--direct-max-output-tokens", type=int, default=8000,
+                    help="--direct-thinking: output cap per call, reasoning included")
+    ap.add_argument("--direct-thinking-budget", type=int, default=4000,
+                    help="--direct-thinking: reasoning tokens before the answer is forced (0: no forcing)")
     ap.add_argument("--runs", nargs="+", default=None, help="rendered runs (default: the accepted pilot runs)")
     ap.add_argument("--store-workers", type=int, default=6, help="--per-scenario: stores processed concurrently")
     ap.add_argument("--rag", action="store_true", help="also run the retrieval (RAG) baseline")
@@ -157,6 +163,13 @@ def main() -> None:
                    thinking={"default": None, "on": True, "off": False}[args.thinking], json_mode=args.json_mode,
                    max_calls=total_calls + 20)
     cached = CachedLLM(llm, out / "raw")
+    direct_llm = cached
+    if args.direct_thinking:  # reasoning-mode whole-store baseline; cache keys differ ("|thinking")
+        direct_llm = CachedLLM(make_llm(args.provider, model=args.model, base_url=args.base_url,
+                                        budget_usd=args.budget_usd, max_output_tokens=args.direct_max_output_tokens,
+                                        thinking=True, json_mode=args.json_mode, max_calls=total_calls + 20,
+                                        thinking_budget=args.direct_thinking_budget or None),
+                               out / "raw")
     variant = {"v0.4": {}, "v0.6": {"resolve_conflicts": True, "conflict_mode": "entity"},
                "v0.7": {"rule_parse": True},  # v0.7: THEN-clause routing candidates
                "v0.8": {"route_mode": "assign"}}[args.variant]  # v0.8: logprob routing + joint assignment
@@ -166,7 +179,7 @@ def main() -> None:
                          "embedding-route": {"assignment": "embedding"}}[args.ablate]
     bg = (DecomposedBeliefGraph(cached, workers=max(1, args.workers), **variant) if args.algo == "v0.2"
           else BeliefGraph(cached))
-    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
+    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
                "seed": args.seed, "batch_size": args.batch_size, "sizes": {}}
     def one_store(plan):
         k, store, comps = plan
@@ -182,7 +195,7 @@ def main() -> None:
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
             reads = [pool.submit(bg.read_updates, step_view(store, n, only_last=True) | {"scenario": sid})
                      for n in range(1, n_up + 1)]
-            directs = [pool.submit(llm_direct_store, cached, step_view(store, n), f"{sid} direct{n}")
+            directs = [pool.submit(llm_direct_store, direct_llm, step_view(store, n), f"{sid} direct{n}")
                        for n in range(1, n_up + 1)]
             rags = [pool.submit(llm_rag_store, cached, step_view(store, n), f"{sid} rag{n}")
                     for n in range(1, n_up + 1)] if args.rag else []

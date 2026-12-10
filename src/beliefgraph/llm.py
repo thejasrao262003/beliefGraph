@@ -57,6 +57,16 @@ def _seed(note: str) -> int:
     return int(hashlib.sha256(note.encode()).hexdigest()[:8], 16) & 0x7FFFFFFF
 
 
+def _reasoning(msg: Any) -> str:
+    """Reasoning text of a vLLM chat message ("reasoning" in newer servers, "reasoning_content" before)."""
+    extra = getattr(msg, "model_extra", None) or {}
+    for k in ("reasoning", "reasoning_content"):
+        v = getattr(msg, k, None) or extra.get(k)
+        if v:
+            return v
+    return ""
+
+
 class RefusalError(RuntimeError):
     """The model declined the request."""
 
@@ -71,6 +81,9 @@ class ProviderLLM:
     fallbacks: bool = True  # Anthropic: server-side refusal fallback (served model is recorded)
     thinking: bool | None = None  # self-hosted Qwen-style chat templates: False answers without thinking
     json_mode: bool = False  # OpenAI-compatible servers: constrain the answer to valid JSON
+    # Budget forcing (s1, Muennighoff et al. 2025): with thinking on, reason for at most this many
+    # tokens; if the answer has not started, close the reasoning and let the model answer.
+    thinking_budget: int | None = None
     usage: list[dict] = field(default_factory=list)
 
     def __call__(self, system: str, message: str, note: str = "") -> str:
@@ -152,6 +165,8 @@ class ProviderLLM:
 
     def _chat(self, system: str, message: str, seed: int | None = None) -> tuple[str, dict]:
         """OpenAI Chat Completions protocol (xAI, DeepSeek, Mistral, Groq, ... , Ollama)."""
+        if self.thinking and self.thinking_budget:
+            return self._chat_budget(system, message, seed)
         resp = self.client.chat.completions.create(
             model=self.model, max_tokens=self.max_output_tokens,
             messages=[{"role": "system", "content": system}, {"role": "user", "content": message}],
@@ -165,6 +180,35 @@ class ProviderLLM:
         u = resp.usage
         return choice.message.content or "", {"input_tokens": getattr(u, "prompt_tokens", None),
                                                "output_tokens": getattr(u, "completion_tokens", None)}
+
+    def _chat_budget(self, system: str, message: str, seed: int | None) -> tuple[str, dict]:
+        """Thinking capped at ``thinking_budget`` tokens (vLLM with a reasoning parser)."""
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": message}]
+        common = {"model": self.model, **({"seed": seed} if seed is not None else {})}
+        resp = self.client.chat.completions.create(
+            max_tokens=self.thinking_budget, messages=msgs,
+            extra_body={"chat_template_kwargs": {"enable_thinking": True}}, **common)
+        choice, u = resp.choices[0], resp.usage
+        usage = {"input_tokens": getattr(u, "prompt_tokens", None), "output_tokens": getattr(u, "completion_tokens", None),
+                 "forced": False}
+        if choice.message.content and choice.finish_reason != "length":
+            return choice.message.content, usage
+        msg = choice.message
+        reasoning, partial = _reasoning(msg), msg.content or ""
+        prefill = f"<think>\n{reasoning.strip()}\n</think>\n\n{partial}"
+        resp2 = self.client.chat.completions.create(
+            max_tokens=max(256, self.max_output_tokens - self.thinking_budget),
+            messages=msgs + [{"role": "assistant", "content": prefill}],
+            extra_body={"chat_template_kwargs": {"enable_thinking": True}, "continue_final_message": True,
+                        "add_generation_prompt": False}, **common)
+        u2 = resp2.usage
+        usage["input_tokens"] = (usage["input_tokens"] or 0) + (getattr(u2, "prompt_tokens", None) or 0)
+        usage["output_tokens"] = (usage["output_tokens"] or 0) + (getattr(u2, "completion_tokens", None) or 0)
+        usage["forced"] = True
+        # vLLM's reasoning parser sees no closing tag in the continuation, so it files the
+        # forced answer under "reasoning" rather than "content"
+        c2 = resp2.choices[0].message
+        return partial + ((c2.content or "") or _reasoning(c2)).strip(), usage
 
     def _gemini(self, system: str, message: str) -> tuple[str, dict]:
         from google.genai import types

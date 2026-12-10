@@ -35,7 +35,7 @@ QWEN35 = "qwen3.5" in MODEL.lower()  # hybrid Gated-DeltaNet architecture, multi
 PORT = 8000
 MINUTES = 60
 MAX_MODEL_LEN = int(os.environ.get("BG_MAX_MODEL_LEN", 131072 if QWEN35 else 49152))
-GPU = "H100" if MODEL == "Qwen/Qwen3.5-9B" else "L40S"  # up to ~12B in bf16 fits a 48 GB L40S
+GPU = os.environ.get("BG_GPU") or ("H100" if MODEL == "Qwen/Qwen3.5-9B" else "L40S")  # up to ~12B in bf16 fits a 48 GB L40S
 # Gemma 4 (gemma4_unified) needs a newer vLLM than the one the Qwen runs were made with.
 VLLM = os.environ.get("BG_VLLM") or ("vllm==0.31.0" if "gemma-4" in MODEL.lower() else "vllm==0.21.0")
 # Per-family serving flags (vLLM docs / model cards).
@@ -54,7 +54,7 @@ image = (
     .entrypoint([])
     .uv_pip_install(VLLM)
     .env({"HF_XET_HIGH_PERFORMANCE": "1", "BG_MODEL": MODEL, "BG_MAX_MODEL_LEN": str(MAX_MODEL_LEN),
-          "BG_KV_DTYPE": KV_DTYPE, "BG_SUFFIX": SUFFIX, "BG_VLLM": VLLM})
+          "BG_KV_DTYPE": KV_DTYPE, "BG_GPU": GPU, "BG_SUFFIX": SUFFIX, "BG_VLLM": VLLM})
 )
 hf_cache = modal.Volume.from_name("huggingface-cache", create_if_missing=True)
 vllm_cache = modal.Volume.from_name("vllm-cache", create_if_missing=True)
