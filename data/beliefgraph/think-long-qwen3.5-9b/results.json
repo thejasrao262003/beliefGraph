@@ -1,0 +1,6445 @@
+{
+ "algo": "v0.2",
+ "variant": "v0.8",
+ "ablate": "none",
+ "direct_thinking": true,
+ "direct_thinking_budget": 4000,
+ "max_output_tokens": 4000,
+ "provider": "modal",
+ "model": "qwen3.5-9b",
+ "prompts": [
+  "bg-build-v1",
+  "bg-read-v2",
+  "llm-direct-store-v1"
+ ],
+ "seed": 0,
+ "batch_size": 25,
+ "sizes": {
+  "d000": {
+   "memories": 12,
+   "facts": 13,
+   "updates": 8,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 1.0,
+    "LLM-direct": 0.90625
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    },
+    "LLM-direct": {
+     "acc_all": 0.6666666666666666,
+     "acc_touched": 0.6666666666666666,
+     "balanced": 0.5555555555555556,
+     "stale": 0.6666666666666666,
+     "over_invalidation": 0.2222222222222222,
+     "n_revising": 3
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 154,
+     "input_tokens": 122348,
+     "output_tokens": 7474,
+     "seconds": 13890.64,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 16,
+     "input_tokens": 16012,
+     "output_tokens": 974,
+     "seconds": 1169.12,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 16,
+     "input_tokens": 90599,
+     "output_tokens": 32927,
+     "seconds": 1041.88,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 8,
+     "input_tokens": 11972,
+     "output_tokens": 4411,
+     "seconds": 58.510000000000005,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.9166666666666666,
+      "acc_touched": 0.9166666666666666,
+      "balanced": 0.95,
+      "stale": 0.0,
+      "over_invalidation": 0.1,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.8333333333333334,
+      "acc_touched": 0.8333333333333334,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.8333333333333334,
+      "acc_touched": 0.8333333333333334,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 8,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.5555555555555556,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.2222222222222222,
+      "n_revising": 3
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d001": {
+   "memories": 16,
+   "facts": 14,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.6354166666666666,
+    "LLM-direct": 0.7916666666666666
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.5625,
+     "acc_touched": 0.5625,
+     "balanced": 0.5090909090909091,
+     "stale": 0.8,
+     "over_invalidation": 0.18181818181818182,
+     "n_revising": 5
+    },
+    "LLM-direct": {
+     "acc_all": 0.875,
+     "acc_touched": 0.875,
+     "balanced": 0.8,
+     "stale": 0.4,
+     "over_invalidation": 0.0,
+     "n_revising": 5
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 194,
+     "input_tokens": 152311,
+     "output_tokens": 9221,
+     "seconds": 17866.049999999992,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 13840,
+     "output_tokens": 730,
+     "seconds": 824.42,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 71574,
+     "output_tokens": 24614,
+     "seconds": 785.9399999999998,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 9574,
+     "output_tokens": 443,
+     "seconds": 20.05,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.875,
+      "acc_touched": 0.875,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.4166666666666667,
+      "stale": 1.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.4166666666666667,
+      "stale": 1.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.4166666666666667,
+      "stale": 1.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.625,
+      "stale": 0.75,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.4166666666666667,
+      "stale": 1.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.6875,
+      "acc_touched": 0.6875,
+      "balanced": 0.4583333333333333,
+      "stale": 1.0,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.5625,
+      "acc_touched": 0.5625,
+      "balanced": 0.5090909090909091,
+      "stale": 0.8,
+      "over_invalidation": 0.18181818181818182,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.875,
+      "acc_touched": 0.875,
+      "balanced": 0.8,
+      "stale": 0.4,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d002": {
+   "memories": 20,
+   "facts": 15,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.7899999999999999,
+    "LLM-direct": 0.78
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.7,
+     "acc_touched": 0.7,
+     "balanced": 0.8333333333333333,
+     "stale": 0.25,
+     "over_invalidation": 0.08333333333333333,
+     "n_revising": 8
+    },
+    "LLM-direct": {
+     "acc_all": 0.4,
+     "acc_touched": 0.4,
+     "balanced": 0.5833333333333334,
+     "stale": 0.25,
+     "over_invalidation": 0.5833333333333334,
+     "n_revising": 8
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 395,
+     "input_tokens": 294042,
+     "output_tokens": 20074,
+     "seconds": 21392.720000000005,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 11050,
+     "output_tokens": 622,
+     "seconds": 665.94,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 54916,
+     "output_tokens": 20826,
+     "seconds": 817.48,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 7043,
+     "output_tokens": 606,
+     "seconds": 7.569999999999999,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.85,
+      "acc_touched": 0.85,
+      "balanced": 0.9166666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.9,
+      "acc_touched": 0.9,
+      "balanced": 0.9444444444444444,
+      "stale": 0.0,
+      "over_invalidation": 0.1111111111111111,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.7,
+      "acc_touched": 0.7,
+      "balanced": 0.6666666666666666,
+      "stale": 0.4,
+      "over_invalidation": 0.26666666666666666,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8,
+      "stale": 0.2,
+      "over_invalidation": 0.2,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.7,
+      "acc_touched": 0.7,
+      "balanced": 0.6666666666666666,
+      "stale": 0.4,
+      "over_invalidation": 0.26666666666666666,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8,
+      "stale": 0.2,
+      "over_invalidation": 0.2,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_00cdf8'"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.7,
+      "acc_touched": 0.7,
+      "balanced": 0.8333333333333333,
+      "stale": 0.25,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.4,
+      "acc_touched": 0.4,
+      "balanced": 0.5833333333333334,
+      "stale": 0.25,
+      "over_invalidation": 0.5833333333333334,
+      "n_revising": 8
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d003": {
+   "memories": 17,
+   "facts": 15,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 1.0,
+    "LLM-direct": 0.8705882352941176
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 5
+    },
+    "LLM-direct": {
+     "acc_all": 0.7058823529411765,
+     "acc_touched": 0.7058823529411765,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 5
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 253,
+     "input_tokens": 197109,
+     "output_tokens": 13691,
+     "seconds": 18533.74999999999,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 11596,
+     "output_tokens": 621,
+     "seconds": 679.5000000000001,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 60485,
+     "output_tokens": 20953,
+     "seconds": 839.45,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 7677,
+     "output_tokens": 338,
+     "seconds": 6.790000000000001,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 0.9411764705882353,
+      "acc_touched": 0.9411764705882353,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.058823529411764705,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.11764705882352941,
+      "n_revising": 0
+     },
+     "errors": [
+      "unknown memory 'm_0001dc'",
+      "unknown memory 'm_003899'"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8235294117647058,
+      "acc_touched": 0.8235294117647058,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_00e838'"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7058823529411765,
+      "acc_touched": 0.7058823529411765,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d004": {
+   "memories": 19,
+   "facts": 18,
+   "updates": 4,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.8157894736842105,
+    "LLM-direct": 0.7105263157894737
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.631578947368421,
+     "acc_touched": 0.631578947368421,
+     "balanced": 0.8636363636363636,
+     "stale": 0.0,
+     "over_invalidation": 0.2727272727272727,
+     "n_revising": 8
+    },
+    "LLM-direct": {
+     "acc_all": 0.5789473684210527,
+     "acc_touched": 0.5789473684210527,
+     "balanced": 0.9090909090909092,
+     "stale": 0.0,
+     "over_invalidation": 0.18181818181818182,
+     "n_revising": 8
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 283,
+     "input_tokens": 231724,
+     "output_tokens": 15465,
+     "seconds": 18825.769999999993,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 7767,
+     "output_tokens": 492,
+     "seconds": 590.0799999999999,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 53683,
+     "output_tokens": 17228,
+     "seconds": 693.8700000000001,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 6404,
+     "output_tokens": 389,
+     "seconds": 6.41,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8421052631578947,
+      "acc_touched": 0.8421052631578947,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.9473684210526315,
+      "acc_touched": 0.9473684210526315,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.7894736842105263,
+      "acc_touched": 0.7894736842105263,
+      "balanced": 0.8928571428571428,
+      "stale": 0.0,
+      "over_invalidation": 0.21428571428571427,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.3157894736842105,
+      "acc_touched": 0.3157894736842105,
+      "balanced": 0.5785714285714286,
+      "stale": 0.2,
+      "over_invalidation": 0.6428571428571429,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.631578947368421,
+      "acc_touched": 0.631578947368421,
+      "balanced": 0.8636363636363636,
+      "stale": 0.0,
+      "over_invalidation": 0.2727272727272727,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.9090909090909092,
+      "stale": 0.0,
+      "over_invalidation": 0.18181818181818182,
+      "n_revising": 8
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d005": {
+   "memories": 13,
+   "facts": 9,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.6593406593406593,
+    "LLM-direct": 0.6813186813186813
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8461538461538461,
+     "acc_touched": 0.8461538461538461,
+     "balanced": 0.9,
+     "stale": 0.2,
+     "over_invalidation": 0.0,
+     "n_revising": 10
+    },
+    "LLM-direct": {
+     "acc_all": 0.6153846153846154,
+     "acc_touched": 0.6153846153846154,
+     "balanced": 0.85,
+     "stale": 0.3,
+     "over_invalidation": 0.0,
+     "n_revising": 10
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 195,
+     "input_tokens": 148456,
+     "output_tokens": 9109,
+     "seconds": 14701.270000000013,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 11792,
+     "output_tokens": 850,
+     "seconds": 961.49,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 65771,
+     "output_tokens": 27859,
+     "seconds": 1107.65,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 11465,
+     "output_tokens": 792,
+     "seconds": 19.97,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 6
+     },
+     "LLM-direct": {
+      "acc_all": 0.6923076923076923,
+      "acc_touched": 0.6923076923076923,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 6
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.6923076923076923,
+      "acc_touched": 0.6923076923076923,
+      "balanced": 0.7777777777777778,
+      "stale": 0.4444444444444444,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.3076923076923077,
+      "acc_touched": 0.3076923076923077,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.8461538461538461,
+      "acc_touched": 0.8461538461538461,
+      "balanced": 0.8888888888888888,
+      "stale": 0.2222222222222222,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8461538461538461,
+      "acc_touched": 0.8461538461538461,
+      "balanced": 0.8888888888888888,
+      "stale": 0.2222222222222222,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.6153846153846154,
+      "acc_touched": 0.6153846153846154,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.8461538461538461,
+      "acc_touched": 0.8461538461538461,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.6153846153846154,
+      "acc_touched": 0.6153846153846154,
+      "balanced": 0.85,
+      "stale": 0.3,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d006": {
+   "memories": 17,
+   "facts": 14,
+   "updates": 4,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.9558823529411764,
+    "LLM-direct": 0.7205882352941176
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.9411764705882353,
+     "acc_touched": 0.9411764705882353,
+     "balanced": 0.9583333333333333,
+     "stale": 0.0,
+     "over_invalidation": 0.08333333333333333,
+     "n_revising": 5
+    },
+    "LLM-direct": {
+     "acc_all": 0.6470588235294118,
+     "acc_touched": 0.6470588235294118,
+     "balanced": 0.9583333333333333,
+     "stale": 0.0,
+     "over_invalidation": 0.08333333333333333,
+     "n_revising": 5
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 205,
+     "input_tokens": 155522,
+     "output_tokens": 9650,
+     "seconds": 2588.839999999999,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 6570,
+     "output_tokens": 498,
+     "seconds": 11.600000000000001,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 33322,
+     "output_tokens": 11279,
+     "seconds": 447.48,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 5759,
+     "output_tokens": 299,
+     "seconds": 4.01,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8235294117647058,
+      "acc_touched": 0.8235294117647058,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.9411764705882353,
+      "acc_touched": 0.9411764705882353,
+      "balanced": 0.9583333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.5294117647058824,
+      "acc_touched": 0.5294117647058824,
+      "balanced": 0.5333333333333333,
+      "stale": 0.6,
+      "over_invalidation": 0.3333333333333333,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_00e210'"
+     ]
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.9411764705882353,
+      "acc_touched": 0.9411764705882353,
+      "balanced": 0.9583333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.9411764705882353,
+      "acc_touched": 0.9411764705882353,
+      "balanced": 0.9583333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6470588235294118,
+      "acc_touched": 0.6470588235294118,
+      "balanced": 0.9583333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 5
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d007": {
+   "memories": 15,
+   "facts": 14,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.8571428571428571,
+    "LLM-direct": 1.0
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8,
+     "acc_touched": 0.8,
+     "balanced": 0.8928571428571428,
+     "stale": 0.0,
+     "over_invalidation": 0.21428571428571427,
+     "n_revising": 1
+    },
+    "LLM-direct": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 1
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 202,
+     "input_tokens": 165047,
+     "output_tokens": 9538,
+     "seconds": 2582.049999999999,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 15566,
+     "output_tokens": 886,
+     "seconds": 20.84,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 78592,
+     "output_tokens": 26338,
+     "seconds": 1062.8200000000002,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 12512,
+     "output_tokens": 4310,
+     "seconds": 36.3,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8928571428571428,
+      "stale": 0.0,
+      "over_invalidation": 0.21428571428571427,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8928571428571428,
+      "stale": 0.0,
+      "over_invalidation": 0.21428571428571427,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8928571428571428,
+      "stale": 0.0,
+      "over_invalidation": 0.21428571428571427,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8928571428571428,
+      "stale": 0.0,
+      "over_invalidation": 0.21428571428571427,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8928571428571428,
+      "stale": 0.0,
+      "over_invalidation": 0.21428571428571427,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d008": {
+   "memories": 16,
+   "facts": 20,
+   "updates": 4,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.984375,
+    "LLM-direct": 0.890625
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.9375,
+     "acc_touched": 0.9375,
+     "balanced": 0.9545454545454546,
+     "stale": 0.0,
+     "over_invalidation": 0.09090909090909091,
+     "n_revising": 5
+    },
+    "LLM-direct": {
+     "acc_all": 0.75,
+     "acc_touched": 0.75,
+     "balanced": 0.6,
+     "stale": 0.8,
+     "over_invalidation": 0.0,
+     "n_revising": 5
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 197,
+     "input_tokens": 149804,
+     "output_tokens": 9108,
+     "seconds": 2671.9199999999983,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 8783,
+     "output_tokens": 504,
+     "seconds": 12.37,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 63088,
+     "output_tokens": 17198,
+     "seconds": 662.81,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 8,
+     "input_tokens": 13676,
+     "output_tokens": 432,
+     "seconds": 7.12,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.9375,
+      "acc_touched": 0.9375,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.875,
+      "acc_touched": 0.875,
+      "balanced": 0.8,
+      "stale": 0.4,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_004c7f'",
+      "unknown memory 'm_0002f1'"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.9375,
+      "acc_touched": 0.9375,
+      "balanced": 0.9545454545454546,
+      "stale": 0.0,
+      "over_invalidation": 0.09090909090909091,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d009": {
+   "memories": 12,
+   "facts": 13,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.9523809523809523,
+    "LLM-direct": 0.5
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.9166666666666666,
+     "acc_touched": 0.9166666666666666,
+     "balanced": 0.9,
+     "stale": 0.0,
+     "over_invalidation": 0.2,
+     "n_revising": 7
+    },
+    "LLM-direct": {
+     "acc_all": 0.5,
+     "acc_touched": 0.5,
+     "balanced": 0.8571428571428572,
+     "stale": 0.2857142857142857,
+     "over_invalidation": 0.0,
+     "n_revising": 7
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 154,
+     "input_tokens": 124177,
+     "output_tokens": 7374,
+     "seconds": 2023.379999999999,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 15122,
+     "output_tokens": 846,
+     "seconds": 18.200000000000003,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 72998,
+     "output_tokens": 26536,
+     "seconds": 1070.9800000000002,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 11515,
+     "output_tokens": 672,
+     "seconds": 9.1,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.4166666666666667,
+      "acc_touched": 0.4166666666666667,
+      "balanced": 0.9285714285714286,
+      "stale": 0.14285714285714285,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.4166666666666667,
+      "acc_touched": 0.4166666666666667,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.9166666666666666,
+      "acc_touched": 0.9166666666666666,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.4166666666666667,
+      "acc_touched": 0.4166666666666667,
+      "balanced": 0.7142857142857143,
+      "stale": 0.5714285714285714,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.9166666666666666,
+      "acc_touched": 0.9166666666666666,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.16666666666666666,
+      "acc_touched": 0.16666666666666666,
+      "balanced": 0.41428571428571426,
+      "stale": 0.5714285714285714,
+      "over_invalidation": 0.6,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.9166666666666666,
+      "acc_touched": 0.9166666666666666,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.5833333333333334,
+      "acc_touched": 0.5833333333333334,
+      "balanced": 0.6428571428571428,
+      "stale": 0.7142857142857143,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.9166666666666666,
+      "acc_touched": 0.9166666666666666,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.5,
+      "acc_touched": 0.5,
+      "balanced": 0.8571428571428572,
+      "stale": 0.2857142857142857,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d010": {
+   "memories": 8,
+   "facts": 10,
+   "updates": 4,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.78125,
+    "LLM-direct": 0.84375
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.625,
+     "acc_touched": 0.625,
+     "balanced": 0.9,
+     "stale": 0.0,
+     "over_invalidation": 0.2,
+     "n_revising": 3
+    },
+    "LLM-direct": {
+     "acc_all": 0.625,
+     "acc_touched": 0.625,
+     "balanced": 0.8333333333333333,
+     "stale": 0.3333333333333333,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 89,
+     "input_tokens": 68637,
+     "output_tokens": 4317,
+     "seconds": 1227.37,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 7234,
+     "output_tokens": 500,
+     "seconds": 12.139999999999999,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 26992,
+     "output_tokens": 12924,
+     "seconds": 510.87,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 6051,
+     "output_tokens": 250,
+     "seconds": 3.9399999999999995,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d011": {
+   "memories": 13,
+   "facts": 12,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.5230769230769231,
+    "LLM-direct": 0.7076923076923076
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.46153846153846156,
+     "acc_touched": 0.46153846153846156,
+     "balanced": 0.775,
+     "stale": 0.25,
+     "over_invalidation": 0.2,
+     "n_revising": 8
+    },
+    "LLM-direct": {
+     "acc_all": 0.6153846153846154,
+     "acc_touched": 0.6153846153846154,
+     "balanced": 0.7125,
+     "stale": 0.375,
+     "over_invalidation": 0.2,
+     "n_revising": 8
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 183,
+     "input_tokens": 142782,
+     "output_tokens": 9112,
+     "seconds": 2072.92,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 10191,
+     "output_tokens": 584,
+     "seconds": 10.399999999999999,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 55075,
+     "output_tokens": 20801,
+     "seconds": 838.8599999999999,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 7895,
+     "output_tokens": 409,
+     "seconds": 6.499999999999999,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.3181818181818182,
+      "stale": 1.0,
+      "over_invalidation": 0.36363636363636365,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.9230769230769231,
+      "acc_touched": 0.9230769230769231,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.4666666666666667,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.4,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.5277777777777778,
+      "stale": 0.5,
+      "over_invalidation": 0.4444444444444444,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.6527777777777778,
+      "stale": 0.25,
+      "over_invalidation": 0.4444444444444444,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.5277777777777778,
+      "stale": 0.5,
+      "over_invalidation": 0.4444444444444444,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.6923076923076923,
+      "acc_touched": 0.6923076923076923,
+      "balanced": 0.5694444444444444,
+      "stale": 0.75,
+      "over_invalidation": 0.1111111111111111,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.46153846153846156,
+      "acc_touched": 0.46153846153846156,
+      "balanced": 0.775,
+      "stale": 0.25,
+      "over_invalidation": 0.2,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.6153846153846154,
+      "acc_touched": 0.6153846153846154,
+      "balanced": 0.7125,
+      "stale": 0.375,
+      "over_invalidation": 0.2,
+      "n_revising": 8
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d012": {
+   "memories": 11,
+   "facts": 10,
+   "updates": 8,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.7727272727272727,
+    "LLM-direct": 0.875
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.5454545454545454,
+     "acc_touched": 0.5454545454545454,
+     "balanced": 0.7,
+     "stale": 0.0,
+     "over_invalidation": 0.6,
+     "n_revising": 6
+    },
+    "LLM-direct": {
+     "acc_all": 0.8181818181818182,
+     "acc_touched": 0.8181818181818182,
+     "balanced": 0.9,
+     "stale": 0.0,
+     "over_invalidation": 0.2,
+     "n_revising": 6
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 143,
+     "input_tokens": 109132,
+     "output_tokens": 6661,
+     "seconds": 231.52999999999997,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 16,
+     "input_tokens": 16575,
+     "output_tokens": 971,
+     "seconds": 32.77,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 16,
+     "input_tokens": 83686,
+     "output_tokens": 33438,
+     "seconds": 1436.4,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 8,
+     "input_tokens": 12932,
+     "output_tokens": 779,
+     "seconds": 18.300000000000004,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.9090909090909091,
+      "acc_touched": 0.9090909090909091,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.9090909090909091,
+      "acc_touched": 0.9090909090909091,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8181818181818182,
+      "acc_touched": 0.8181818181818182,
+      "balanced": 0.8035714285714286,
+      "stale": 0.25,
+      "over_invalidation": 0.14285714285714285,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.9090909090909091,
+      "acc_touched": 0.9090909090909091,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8181818181818182,
+      "acc_touched": 0.8181818181818182,
+      "balanced": 0.8035714285714286,
+      "stale": 0.25,
+      "over_invalidation": 0.14285714285714285,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.6363636363636364,
+      "acc_touched": 0.6363636363636364,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": [
+      "invalid JSON: Extra data: line 9 column 1 (char 134)"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8181818181818182,
+      "acc_touched": 0.8181818181818182,
+      "balanced": 0.8166666666666667,
+      "stale": 0.2,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.9090909090909091,
+      "acc_touched": 0.9090909090909091,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8181818181818182,
+      "acc_touched": 0.8181818181818182,
+      "balanced": 0.8166666666666667,
+      "stale": 0.2,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8181818181818182,
+      "acc_touched": 0.8181818181818182,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.5454545454545454,
+      "acc_touched": 0.5454545454545454,
+      "balanced": 0.7,
+      "stale": 0.0,
+      "over_invalidation": 0.6,
+      "n_revising": 6
+     },
+     "LLM-direct": {
+      "acc_all": 0.9090909090909091,
+      "acc_touched": 0.9090909090909091,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 6
+     },
+     "errors": []
+    },
+    {
+     "n": 8,
+     "BeliefGraph": {
+      "acc_all": 0.5454545454545454,
+      "acc_touched": 0.5454545454545454,
+      "balanced": 0.7,
+      "stale": 0.0,
+      "over_invalidation": 0.6,
+      "n_revising": 6
+     },
+     "LLM-direct": {
+      "acc_all": 0.8181818181818182,
+      "acc_touched": 0.8181818181818182,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 6
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d013": {
+   "memories": 15,
+   "facts": 14,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.9444444444444445,
+    "LLM-direct": 0.6888888888888888
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8666666666666667,
+     "acc_touched": 0.8666666666666667,
+     "balanced": 0.8295454545454546,
+     "stale": 0.09090909090909091,
+     "over_invalidation": 0.25,
+     "n_revising": 11
+    },
+    "LLM-direct": {
+     "acc_all": 0.4,
+     "acc_touched": 0.4,
+     "balanced": 0.4772727272727273,
+     "stale": 0.5454545454545454,
+     "over_invalidation": 0.5,
+     "n_revising": 11
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 269,
+     "input_tokens": 217161,
+     "output_tokens": 14873,
+     "seconds": 439.32999999999987,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 12739,
+     "output_tokens": 751,
+     "seconds": 23.859999999999996,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 71499,
+     "output_tokens": 25665,
+     "seconds": 1089.31,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 9888,
+     "output_tokens": 4462,
+     "seconds": 46.940000000000005,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": [
+      "unknown memory 'm_00a0d5'"
+     ]
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.6,
+      "acc_touched": 0.6,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.9333333333333333,
+      "acc_touched": 0.9333333333333333,
+      "balanced": 0.9166666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.6,
+      "acc_touched": 0.6,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.8500000000000001,
+      "stale": 0.1,
+      "over_invalidation": 0.2,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.5333333333333333,
+      "acc_touched": 0.5333333333333333,
+      "balanced": 0.65,
+      "stale": 0.7,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.8295454545454546,
+      "stale": 0.09090909090909091,
+      "over_invalidation": 0.25,
+      "n_revising": 11
+     },
+     "LLM-direct": {
+      "acc_all": 0.4,
+      "acc_touched": 0.4,
+      "balanced": 0.4772727272727273,
+      "stale": 0.5454545454545454,
+      "over_invalidation": 0.5,
+      "n_revising": 11
+     },
+     "errors": [
+      "unknown memory 'm_000ca3'"
+     ]
+    }
+   ]
+  },
+  "d014": {
+   "memories": 18,
+   "facts": 17,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.898148148148148,
+    "LLM-direct": 0.7962962962962963
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8333333333333334,
+     "acc_touched": 0.8333333333333334,
+     "balanced": 0.9090909090909092,
+     "stale": 0.0,
+     "over_invalidation": 0.18181818181818182,
+     "n_revising": 7
+    },
+    "LLM-direct": {
+     "acc_all": 0.7222222222222222,
+     "acc_touched": 0.7222222222222222,
+     "balanced": 0.6428571428571428,
+     "stale": 0.7142857142857143,
+     "over_invalidation": 0.0,
+     "n_revising": 7
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 201,
+     "input_tokens": 163598,
+     "output_tokens": 10308,
+     "seconds": 559.9800000000002,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 14013,
+     "output_tokens": 711,
+     "seconds": 20.38,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 80755,
+     "output_tokens": 25768,
+     "seconds": 1197.6799999999998,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 11560,
+     "output_tokens": 445,
+     "seconds": 11.399999999999999,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.1111111111111111,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9411764705882353,
+      "stale": 0.0,
+      "over_invalidation": 0.11764705882352941,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 0.9615384615384616,
+      "stale": 0.0,
+      "over_invalidation": 0.07692307692307693,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8333333333333334,
+      "acc_touched": 0.8333333333333334,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_009a9a'",
+      "unknown memory 'm_00732'"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 0.9545454545454546,
+      "stale": 0.0,
+      "over_invalidation": 0.09090909090909091,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.6111111111111112,
+      "acc_touched": 0.6111111111111112,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": [
+      "invalid JSON: Extra data: line 10 column 1 (char 153)"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9545454545454546,
+      "stale": 0.0,
+      "over_invalidation": 0.09090909090909091,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.6111111111111112,
+      "acc_touched": 0.6111111111111112,
+      "balanced": 0.6493506493506493,
+      "stale": 0.42857142857142855,
+      "over_invalidation": 0.2727272727272727,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8333333333333334,
+      "acc_touched": 0.8333333333333334,
+      "balanced": 0.9090909090909092,
+      "stale": 0.0,
+      "over_invalidation": 0.18181818181818182,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.7222222222222222,
+      "acc_touched": 0.7222222222222222,
+      "balanced": 0.6428571428571428,
+      "stale": 0.7142857142857143,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d015": {
+   "memories": 19,
+   "facts": 22,
+   "updates": 8,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.618421052631579,
+    "LLM-direct": 0.5394736842105263
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.5263157894736842,
+     "acc_touched": 0.5263157894736842,
+     "balanced": 0.9583333333333333,
+     "stale": 0.08333333333333333,
+     "over_invalidation": 0.0,
+     "n_revising": 12
+    },
+    "LLM-direct": {
+     "acc_all": 0.5789473684210527,
+     "acc_touched": 0.5789473684210527,
+     "balanced": 0.7142857142857143,
+     "stale": 0.0,
+     "over_invalidation": 0.5714285714285714,
+     "n_revising": 12
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 281,
+     "input_tokens": 233766,
+     "output_tokens": 14840,
+     "seconds": 742.5200000000008,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 16,
+     "input_tokens": 19184,
+     "output_tokens": 983,
+     "seconds": 34.46,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 24,
+     "input_tokens": 151498,
+     "output_tokens": 35399,
+     "seconds": 1617.6899999999998,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 16,
+     "input_tokens": 35054,
+     "output_tokens": 1059,
+     "seconds": 41.480000000000004,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.7368421052631579,
+      "acc_touched": 0.7368421052631579,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7894736842105263,
+      "acc_touched": 0.7894736842105263,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.6842105263157895,
+      "acc_touched": 0.6842105263157895,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.5263157894736842,
+      "acc_touched": 0.5263157894736842,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.6842105263157895,
+      "acc_touched": 0.6842105263157895,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.5263157894736842,
+      "acc_touched": 0.5263157894736842,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.6842105263157895,
+      "acc_touched": 0.6842105263157895,
+      "balanced": 0.9,
+      "stale": 0.2,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.5263157894736842,
+      "acc_touched": 0.5263157894736842,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.8444444444444444,
+      "stale": 0.2,
+      "over_invalidation": 0.1111111111111111,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.3684210526315789,
+      "acc_touched": 0.3684210526315789,
+      "balanced": 0.4833333333333333,
+      "stale": 0.7,
+      "over_invalidation": 0.3333333333333333,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.5263157894736842,
+      "acc_touched": 0.5263157894736842,
+      "balanced": 0.8920454545454546,
+      "stale": 0.09090909090909091,
+      "over_invalidation": 0.125,
+      "n_revising": 11
+     },
+     "LLM-direct": {
+      "acc_all": 0.42105263157894735,
+      "acc_touched": 0.42105263157894735,
+      "balanced": 0.6363636363636364,
+      "stale": 0.7272727272727273,
+      "over_invalidation": 0.0,
+      "n_revising": 11
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.5263157894736842,
+      "acc_touched": 0.5263157894736842,
+      "balanced": 0.9583333333333333,
+      "stale": 0.08333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "LLM-direct": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "errors": []
+    },
+    {
+     "n": 8,
+     "BeliefGraph": {
+      "acc_all": 0.5263157894736842,
+      "acc_touched": 0.5263157894736842,
+      "balanced": 0.9583333333333333,
+      "stale": 0.08333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "LLM-direct": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.7142857142857143,
+      "stale": 0.0,
+      "over_invalidation": 0.5714285714285714,
+      "n_revising": 12
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d016": {
+   "memories": 23,
+   "facts": 18,
+   "updates": 6,
+   "graph_unsupported": 1,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.8405797101449276,
+    "LLM-direct": 0.644927536231884
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.6956521739130435,
+     "acc_touched": 0.6956521739130435,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 8
+    },
+    "LLM-direct": {
+     "acc_all": 0.17391304347826086,
+     "acc_touched": 0.17391304347826086,
+     "balanced": 0.4458333333333333,
+     "stale": 0.375,
+     "over_invalidation": 0.7333333333333333,
+     "n_revising": 8
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 380,
+     "input_tokens": 298245,
+     "output_tokens": 21544,
+     "seconds": 947.6500000000002,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 15314,
+     "output_tokens": 708,
+     "seconds": 16.95,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 82078,
+     "output_tokens": 36539,
+     "seconds": 1378.32,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 11837,
+     "output_tokens": 454,
+     "seconds": 19.639999999999997,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 0.8260869565217391,
+      "acc_touched": 0.8260869565217391,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.17391304347826086,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8695652173913043,
+      "acc_touched": 0.8695652173913043,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": [
+      "invalid JSON: Extra data: line 28 column 1 (char 571)"
+     ]
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.782608695652174,
+      "acc_touched": 0.782608695652174,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.6956521739130435,
+      "acc_touched": 0.6956521739130435,
+      "balanced": 0.7416666666666667,
+      "stale": 0.25,
+      "over_invalidation": 0.26666666666666666,
+      "n_revising": 8
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.782608695652174,
+      "acc_touched": 0.782608695652174,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.6086956521739131,
+      "acc_touched": 0.6086956521739131,
+      "balanced": 0.6833333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 8
+     },
+     "errors": [
+      "unknown memory 'm_009e8b'"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.782608695652174,
+      "acc_touched": 0.782608695652174,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.6956521739130435,
+      "acc_touched": 0.6956521739130435,
+      "balanced": 0.6541666666666667,
+      "stale": 0.625,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 8
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.6956521739130435,
+      "acc_touched": 0.6956521739130435,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.17391304347826086,
+      "acc_touched": 0.17391304347826086,
+      "balanced": 0.4458333333333333,
+      "stale": 0.375,
+      "over_invalidation": 0.7333333333333333,
+      "n_revising": 8
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d017": {
+   "memories": 22,
+   "facts": 18,
+   "updates": 5,
+   "graph_unsupported": 2,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.6545454545454545,
+    "LLM-direct": 0.6090909090909091
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.5454545454545454,
+     "acc_touched": 0.5454545454545454,
+     "balanced": 0.7008547008547008,
+     "stale": 0.4444444444444444,
+     "over_invalidation": 0.15384615384615385,
+     "n_revising": 9
+    },
+    "LLM-direct": {
+     "acc_all": 0.36363636363636365,
+     "acc_touched": 0.36363636363636365,
+     "balanced": 0.8076923076923077,
+     "stale": 0.0,
+     "over_invalidation": 0.38461538461538464,
+     "n_revising": 9
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 342,
+     "input_tokens": 265293,
+     "output_tokens": 21187,
+     "seconds": 1004.1799999999993,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 11386,
+     "output_tokens": 630,
+     "seconds": 25.7,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 68316,
+     "output_tokens": 21470,
+     "seconds": 1017.63,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 8683,
+     "output_tokens": 777,
+     "seconds": 14.35,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.7272727272727273,
+      "acc_touched": 0.7272727272727273,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.2727272727272727,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.7272727272727273,
+      "acc_touched": 0.7272727272727273,
+      "balanced": 0.9411764705882353,
+      "stale": 0.0,
+      "over_invalidation": 0.11764705882352941,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7727272727272727,
+      "acc_touched": 0.7727272727272727,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_007b61'"
+     ]
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.7272727272727273,
+      "acc_touched": 0.7272727272727273,
+      "balanced": 0.9411764705882353,
+      "stale": 0.0,
+      "over_invalidation": 0.11764705882352941,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7727272727272727,
+      "acc_touched": 0.7727272727272727,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.5454545454545454,
+      "acc_touched": 0.5454545454545454,
+      "balanced": 0.7008547008547008,
+      "stale": 0.4444444444444444,
+      "over_invalidation": 0.15384615384615385,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.13636363636363635,
+      "acc_touched": 0.13636363636363635,
+      "balanced": 0.5598290598290598,
+      "stale": 0.1111111111111111,
+      "over_invalidation": 0.7692307692307693,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.5454545454545454,
+      "acc_touched": 0.5454545454545454,
+      "balanced": 0.7008547008547008,
+      "stale": 0.4444444444444444,
+      "over_invalidation": 0.15384615384615385,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.36363636363636365,
+      "acc_touched": 0.36363636363636365,
+      "balanced": 0.8076923076923077,
+      "stale": 0.0,
+      "over_invalidation": 0.38461538461538464,
+      "n_revising": 9
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d018": {
+   "memories": 13,
+   "facts": 11,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.7692307692307693,
+    "LLM-direct": 0.7435897435897436
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.7692307692307693,
+     "acc_touched": 0.7692307692307693,
+     "balanced": 0.7857142857142857,
+     "stale": 0.0,
+     "over_invalidation": 0.42857142857142855,
+     "n_revising": 6
+    },
+    "LLM-direct": {
+     "acc_all": 0.5384615384615384,
+     "acc_touched": 0.5384615384615384,
+     "balanced": 0.5,
+     "stale": 1.0,
+     "over_invalidation": 0.0,
+     "n_revising": 6
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 153,
+     "input_tokens": 126262,
+     "output_tokens": 7765,
+     "seconds": 368.11999999999983,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 11057,
+     "output_tokens": 732,
+     "seconds": 15.369999999999997,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 67363,
+     "output_tokens": 29384,
+     "seconds": 1269.31,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 10022,
+     "output_tokens": 532,
+     "seconds": 24.22,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.23076923076923078,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.23076923076923078,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.85,
+      "stale": 0.0,
+      "over_invalidation": 0.3,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.85,
+      "stale": 0.0,
+      "over_invalidation": 0.3,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.8125,
+      "stale": 0.0,
+      "over_invalidation": 0.375,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6153846153846154,
+      "acc_touched": 0.6153846153846154,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "invalid JSON: Extra data: line 17 column 1 (char 363)"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.8125,
+      "stale": 0.0,
+      "over_invalidation": 0.375,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_0049d5'"
+     ]
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.7692307692307693,
+      "acc_touched": 0.7692307692307693,
+      "balanced": 0.7857142857142857,
+      "stale": 0.0,
+      "over_invalidation": 0.42857142857142855,
+      "n_revising": 6
+     },
+     "LLM-direct": {
+      "acc_all": 0.5384615384615384,
+      "acc_touched": 0.5384615384615384,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 6
+     },
+     "errors": [
+      "invalid JSON: Extra data: line 10 column 1 (char 167)"
+     ]
+    }
+   ]
+  },
+  "d019": {
+   "memories": 14,
+   "facts": 13,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.8979591836734694,
+    "LLM-direct": 0.8571428571428571
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8571428571428571,
+     "acc_touched": 0.8571428571428571,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 9
+    },
+    "LLM-direct": {
+     "acc_all": 0.35714285714285715,
+     "acc_touched": 0.35714285714285715,
+     "balanced": 0.6111111111111112,
+     "stale": 0.7777777777777778,
+     "over_invalidation": 0.0,
+     "n_revising": 9
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 174,
+     "input_tokens": 135440,
+     "output_tokens": 8337,
+     "seconds": 281.3300000000001,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 13257,
+     "output_tokens": 872,
+     "seconds": 24.95,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 74538,
+     "output_tokens": 31076,
+     "seconds": 1353.99,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 9931,
+     "output_tokens": 384,
+     "seconds": 45.64,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 0.9230769230769231,
+      "stale": 0.0,
+      "over_invalidation": 0.15384615384615385,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 0.9230769230769231,
+      "stale": 0.0,
+      "over_invalidation": 0.15384615384615385,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.9285714285714286,
+      "acc_touched": 0.9285714285714286,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 0.9230769230769231,
+      "stale": 0.0,
+      "over_invalidation": 0.15384615384615385,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 0.9615384615384616,
+      "stale": 0.0,
+      "over_invalidation": 0.07692307692307693,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": [
+      "m_0003d5: action 'rewind' -> keep"
+     ]
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.8571428571428571,
+      "acc_touched": 0.8571428571428571,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.35714285714285715,
+      "acc_touched": 0.35714285714285715,
+      "balanced": 0.6111111111111112,
+      "stale": 0.7777777777777778,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d020": {
+   "memories": 16,
+   "facts": 12,
+   "updates": 4,
+   "graph_unsupported": 1,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.59375,
+    "LLM-direct": 0.640625
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.375,
+     "acc_touched": 0.375,
+     "balanced": 0.7,
+     "stale": 0.6,
+     "over_invalidation": 0.0,
+     "n_revising": 10
+    },
+    "LLM-direct": {
+     "acc_all": 0.3125,
+     "acc_touched": 0.3125,
+     "balanced": 0.9166666666666667,
+     "stale": 0.0,
+     "over_invalidation": 0.16666666666666666,
+     "n_revising": 10
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 284,
+     "input_tokens": 227315,
+     "output_tokens": 15360,
+     "seconds": 752.5800000000005,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 9159,
+     "output_tokens": 500,
+     "seconds": 12.55,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 46646,
+     "output_tokens": 17459,
+     "seconds": 580.57,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 5643,
+     "output_tokens": 369,
+     "seconds": 7.27,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.1875,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 0.9375,
+      "acc_touched": 0.9375,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0625,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.1875,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.375,
+      "acc_touched": 0.375,
+      "balanced": 0.65,
+      "stale": 0.7,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.3125,
+      "acc_touched": 0.3125,
+      "balanced": 0.8666666666666667,
+      "stale": 0.1,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.375,
+      "acc_touched": 0.375,
+      "balanced": 0.7,
+      "stale": 0.6,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.3125,
+      "acc_touched": 0.3125,
+      "balanced": 0.9166666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 10
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d021": {
+   "memories": 20,
+   "facts": 21,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.97,
+    "LLM-direct": 0.72
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.95,
+     "acc_touched": 0.95,
+     "balanced": 0.9666666666666667,
+     "stale": 0.0,
+     "over_invalidation": 0.06666666666666667,
+     "n_revising": 5
+    },
+    "LLM-direct": {
+     "acc_all": 0.5,
+     "acc_touched": 0.5,
+     "balanced": 0.4,
+     "stale": 0.8,
+     "over_invalidation": 0.4,
+     "n_revising": 5
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 284,
+     "input_tokens": 224370,
+     "output_tokens": 15839,
+     "seconds": 720.9200000000003,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 11700,
+     "output_tokens": 604,
+     "seconds": 14.27,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 15,
+     "input_tokens": 88265,
+     "output_tokens": 21377,
+     "seconds": 728.99,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 10,
+     "input_tokens": 16558,
+     "output_tokens": 641,
+     "seconds": 13.52,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.85,
+      "acc_touched": 0.85,
+      "balanced": 0.4722222222222222,
+      "stale": 1.0,
+      "over_invalidation": 0.05555555555555555,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.95,
+      "acc_touched": 0.95,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7,
+      "acc_touched": 0.7,
+      "balanced": 0.5666666666666667,
+      "stale": 0.8,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.95,
+      "acc_touched": 0.95,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_003fb6'",
+      "unknown memory 'm_007ca5'",
+      "unknown memory 'm_00a1d9'",
+      "unknown memory 'm_009e2f'",
+      "unknown memory 'm_00d842'",
+      "unknown memory 'm_005b3a'"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.95,
+      "acc_touched": 0.95,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.5,
+      "acc_touched": 0.5,
+      "balanced": 0.4,
+      "stale": 0.8,
+      "over_invalidation": 0.4,
+      "n_revising": 5
+     },
+     "errors": [
+      "unknown memory 'm_00d021'"
+     ]
+    }
+   ]
+  },
+  "d022": {
+   "memories": 9,
+   "facts": 7,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 1.0,
+    "LLM-direct": 0.8222222222222222
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 6
+    },
+    "LLM-direct": {
+     "acc_all": 0.8888888888888888,
+     "acc_touched": 0.8888888888888888,
+     "balanced": 0.9166666666666667,
+     "stale": 0.16666666666666666,
+     "over_invalidation": 0.0,
+     "n_revising": 6
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 106,
+     "input_tokens": 75247,
+     "output_tokens": 4335,
+     "seconds": 371.56000000000006,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 7156,
+     "output_tokens": 624,
+     "seconds": 16.29,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 38794,
+     "output_tokens": 18188,
+     "seconds": 624.6900000000002,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 6321,
+     "output_tokens": 371,
+     "seconds": 11.74,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9166666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7777777777777778,
+      "acc_touched": 0.7777777777777778,
+      "balanced": 0.8,
+      "stale": 0.4,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 6
+     },
+     "LLM-direct": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9166666666666667,
+      "stale": 0.16666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 6
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d023": {
+   "memories": 17,
+   "facts": 16,
+   "updates": 4,
+   "graph_unsupported": 1,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.9117647058823529,
+    "LLM-direct": 0.8970588235294117
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8823529411764706,
+     "acc_touched": 0.8823529411764706,
+     "balanced": 0.6666666666666666,
+     "stale": 0.6666666666666666,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    },
+    "LLM-direct": {
+     "acc_all": 0.8823529411764706,
+     "acc_touched": 0.8823529411764706,
+     "balanced": 0.6666666666666666,
+     "stale": 0.6666666666666666,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 230,
+     "input_tokens": 177787,
+     "output_tokens": 11559,
+     "seconds": 464.71000000000015,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 8339,
+     "output_tokens": 476,
+     "seconds": 9.8,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 48968,
+     "output_tokens": 16777,
+     "seconds": 684.5899999999999,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 6699,
+     "output_tokens": 268,
+     "seconds": 13.25,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 0.9411764705882353,
+      "acc_touched": 0.9411764705882353,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.058823529411764705,
+      "n_revising": 0
+     },
+     "errors": [
+      "unknown memory 'm_00221e'"
+     ]
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8823529411764706,
+      "acc_touched": 0.8823529411764706,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d024": {
+   "memories": 15,
+   "facts": 12,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.7714285714285715,
+    "LLM-direct": 0.619047619047619
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.7333333333333333,
+     "acc_touched": 0.7333333333333333,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 12
+    },
+    "LLM-direct": {
+     "acc_all": 0.8,
+     "acc_touched": 0.8,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 12
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 234,
+     "input_tokens": 180094,
+     "output_tokens": 11153,
+     "seconds": 314.73000000000013,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 14448,
+     "output_tokens": 873,
+     "seconds": 16.78,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 80659,
+     "output_tokens": 33333,
+     "seconds": 1392.23,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 12358,
+     "output_tokens": 698,
+     "seconds": 12.84,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.7333333333333333,
+      "acc_touched": 0.7333333333333333,
+      "balanced": 0.5795454545454546,
+      "stale": 0.75,
+      "over_invalidation": 0.09090909090909091,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.8,
+      "stale": 0.4,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.7333333333333333,
+      "acc_touched": 0.7333333333333333,
+      "balanced": 0.7,
+      "stale": 0.4,
+      "over_invalidation": 0.2,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.55,
+      "stale": 0.8,
+      "over_invalidation": 0.1,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.7333333333333333,
+      "acc_touched": 0.7333333333333333,
+      "balanced": 0.7777777777777777,
+      "stale": 0.1111111111111111,
+      "over_invalidation": 0.3333333333333333,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.4,
+      "acc_touched": 0.4,
+      "balanced": 0.5833333333333334,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.6,
+      "acc_touched": 0.6,
+      "balanced": 0.8295454545454546,
+      "stale": 0.09090909090909091,
+      "over_invalidation": 0.25,
+      "n_revising": 11
+     },
+     "LLM-direct": {
+      "acc_all": 0.26666666666666666,
+      "acc_touched": 0.26666666666666666,
+      "balanced": 0.42045454545454547,
+      "stale": 0.9090909090909091,
+      "over_invalidation": 0.25,
+      "n_revising": 11
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.7333333333333333,
+      "acc_touched": 0.7333333333333333,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d025": {
+   "memories": 15,
+   "facts": 16,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 1.0,
+    "LLM-direct": 0.8222222222222223
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    },
+    "LLM-direct": {
+     "acc_all": 0.8666666666666667,
+     "acc_touched": 0.8666666666666667,
+     "balanced": 0.7916666666666666,
+     "stale": 0.3333333333333333,
+     "over_invalidation": 0.08333333333333333,
+     "n_revising": 3
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 221,
+     "input_tokens": 170336,
+     "output_tokens": 11309,
+     "seconds": 398.5399999999998,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 12103,
+     "output_tokens": 750,
+     "seconds": 15.450000000000001,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 66564,
+     "output_tokens": 28031,
+     "seconds": 1164.48,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 10881,
+     "output_tokens": 387,
+     "seconds": 9.790000000000001,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.7916666666666666,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 3
+     },
+     "errors": [
+      "unknown memory 'm_00b520'",
+      "unknown memory 'm_00d2c9'"
+     ]
+    }
+   ]
+  },
+  "d026": {
+   "memories": 16,
+   "facts": 17,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.7589285714285714,
+    "LLM-direct": 0.6964285714285714
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.4375,
+     "acc_touched": 0.4375,
+     "balanced": 0.45,
+     "stale": 0.6,
+     "over_invalidation": 0.5,
+     "n_revising": 10
+    },
+    "LLM-direct": {
+     "acc_all": 0.375,
+     "acc_touched": 0.375,
+     "balanced": 0.4666666666666667,
+     "stale": 0.9,
+     "over_invalidation": 0.16666666666666666,
+     "n_revising": 10
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 249,
+     "input_tokens": 210139,
+     "output_tokens": 14204,
+     "seconds": 551.5400000000003,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 15159,
+     "output_tokens": 800,
+     "seconds": 23.009999999999994,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 85440,
+     "output_tokens": 31921,
+     "seconds": 1314.96,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 13408,
+     "output_tokens": 385,
+     "seconds": 18.240000000000002,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.6282051282051282,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.07692307692307693,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.46153846153846156,
+      "stale": 1.0,
+      "over_invalidation": 0.07692307692307693,
+      "n_revising": 3
+     },
+     "errors": [
+      "m_007308: action 'extract' -> keep"
+     ]
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.7083333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.625,
+      "stale": 0.75,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.7083333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.625,
+      "acc_touched": 0.625,
+      "balanced": 0.4166666666666667,
+      "stale": 1.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 4
+     },
+     "errors": [
+      "m_00544b: action 'unknown' -> keep"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.7083333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.7083333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.7083333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8125,
+      "acc_touched": 0.8125,
+      "balanced": 0.7083333333333333,
+      "stale": 0.5,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.5833333333333333,
+      "stale": 0.75,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 4
+     },
+     "errors": [
+      "unknown memory 'm_008625'"
+     ]
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.45,
+      "stale": 0.6,
+      "over_invalidation": 0.5,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.375,
+      "acc_touched": 0.375,
+      "balanced": 0.4666666666666667,
+      "stale": 0.9,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 10
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d027": {
+   "memories": 16,
+   "facts": 15,
+   "updates": 4,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 1.0,
+    "LLM-direct": 0.953125
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    },
+    "LLM-direct": {
+     "acc_all": 0.875,
+     "acc_touched": 0.875,
+     "balanced": 0.6666666666666666,
+     "stale": 0.6666666666666666,
+     "over_invalidation": 0.0,
+     "n_revising": 3
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 181,
+     "input_tokens": 135231,
+     "output_tokens": 8064,
+     "seconds": 466.90999999999997,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 6332,
+     "output_tokens": 498,
+     "seconds": 9.030000000000001,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 40046,
+     "output_tokens": 13383,
+     "seconds": 555.86,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 4593,
+     "output_tokens": 255,
+     "seconds": 6.76,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.9375,
+      "acc_touched": 0.9375,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": [
+      "unknown memory 'm_008196'"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.875,
+      "acc_touched": 0.875,
+      "balanced": 0.6666666666666666,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d028": {
+   "memories": 15,
+   "facts": 12,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.8777777777777778,
+    "LLM-direct": 0.6
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8666666666666667,
+     "acc_touched": 0.8666666666666667,
+     "balanced": 0.8571428571428572,
+     "stale": 0.0,
+     "over_invalidation": 0.2857142857142857,
+     "n_revising": 8
+    },
+    "LLM-direct": {
+     "acc_all": 0.4,
+     "acc_touched": 0.4,
+     "balanced": 0.42857142857142855,
+     "stale": 1.0,
+     "over_invalidation": 0.14285714285714285,
+     "n_revising": 8
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 206,
+     "input_tokens": 162832,
+     "output_tokens": 10878,
+     "seconds": 462.64999999999986,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 11949,
+     "output_tokens": 742,
+     "seconds": 16.63,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 12,
+     "input_tokens": 68650,
+     "output_tokens": 25410,
+     "seconds": 1058.75,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 6,
+     "input_tokens": 9313,
+     "output_tokens": 4458,
+     "seconds": 65.95,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.4642857142857143,
+      "stale": 1.0,
+      "over_invalidation": 0.07142857142857142,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.42857142857142855,
+      "stale": 1.0,
+      "over_invalidation": 0.14285714285714285,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.9333333333333333,
+      "acc_touched": 0.9333333333333333,
+      "balanced": 0.95,
+      "stale": 0.0,
+      "over_invalidation": 0.1,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.7,
+      "stale": 0.2,
+      "over_invalidation": 0.4,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8,
+      "acc_touched": 0.8,
+      "balanced": 0.85,
+      "stale": 0.0,
+      "over_invalidation": 0.3,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7333333333333333,
+      "acc_touched": 0.7333333333333333,
+      "balanced": 0.6,
+      "stale": 0.8,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.9333333333333333,
+      "acc_touched": 0.9333333333333333,
+      "balanced": 0.9375,
+      "stale": 0.0,
+      "over_invalidation": 0.125,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.26666666666666666,
+      "acc_touched": 0.26666666666666666,
+      "balanced": 0.6875,
+      "stale": 0.0,
+      "over_invalidation": 0.625,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.875,
+      "stale": 0.0,
+      "over_invalidation": 0.25,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.7333333333333333,
+      "acc_touched": 0.7333333333333333,
+      "balanced": 0.7142857142857143,
+      "stale": 0.5714285714285714,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.8666666666666667,
+      "acc_touched": 0.8666666666666667,
+      "balanced": 0.8571428571428572,
+      "stale": 0.0,
+      "over_invalidation": 0.2857142857142857,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.4,
+      "acc_touched": 0.4,
+      "balanced": 0.42857142857142855,
+      "stale": 1.0,
+      "over_invalidation": 0.14285714285714285,
+      "n_revising": 8
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d029": {
+   "memories": 19,
+   "facts": 15,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.8736842105263157,
+    "LLM-direct": 0.7052631578947368
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.8947368421052632,
+     "acc_touched": 0.8947368421052632,
+     "balanced": 0.8888888888888888,
+     "stale": 0.0,
+     "over_invalidation": 0.2222222222222222,
+     "n_revising": 10
+    },
+    "LLM-direct": {
+     "acc_all": 0.7368421052631579,
+     "acc_touched": 0.7368421052631579,
+     "balanced": 0.85,
+     "stale": 0.3,
+     "over_invalidation": 0.0,
+     "n_revising": 10
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 285,
+     "input_tokens": 230147,
+     "output_tokens": 14732,
+     "seconds": 972.0999999999993,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 11986,
+     "output_tokens": 598,
+     "seconds": 11.379999999999999,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 64861,
+     "output_tokens": 24995,
+     "seconds": 1040.36,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 9006,
+     "output_tokens": 333,
+     "seconds": 8.29,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.9473684210526315,
+      "acc_touched": 0.9473684210526315,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.7894736842105263,
+      "acc_touched": 0.7894736842105263,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8421052631578947,
+      "acc_touched": 0.8421052631578947,
+      "balanced": 0.9,
+      "stale": 0.0,
+      "over_invalidation": 0.2,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.7368421052631579,
+      "acc_touched": 0.7368421052631579,
+      "balanced": 0.5583333333333333,
+      "stale": 0.75,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8421052631578947,
+      "acc_touched": 0.8421052631578947,
+      "balanced": 0.9090909090909092,
+      "stale": 0.0,
+      "over_invalidation": 0.18181818181818182,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "errors": [
+      "invalid JSON: Extra data: line 11 column 1 (char 193)"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8421052631578947,
+      "acc_touched": 0.8421052631578947,
+      "balanced": 0.9090909090909092,
+      "stale": 0.0,
+      "over_invalidation": 0.18181818181818182,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.6842105263157895,
+      "acc_touched": 0.6842105263157895,
+      "balanced": 0.625,
+      "stale": 0.75,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8947368421052632,
+      "acc_touched": 0.8947368421052632,
+      "balanced": 0.8888888888888888,
+      "stale": 0.0,
+      "over_invalidation": 0.2222222222222222,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.7368421052631579,
+      "acc_touched": 0.7368421052631579,
+      "balanced": 0.85,
+      "stale": 0.3,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d030": {
+   "memories": 18,
+   "facts": 15,
+   "updates": 8,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.861111111111111,
+    "LLM-direct": 0.8472222222222222
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.7777777777777778,
+     "acc_touched": 0.7777777777777778,
+     "balanced": 0.8181818181818181,
+     "stale": 0.0,
+     "over_invalidation": 0.36363636363636365,
+     "n_revising": 7
+    },
+    "LLM-direct": {
+     "acc_all": 0.6666666666666666,
+     "acc_touched": 0.6666666666666666,
+     "balanced": 0.5714285714285714,
+     "stale": 0.8571428571428571,
+     "over_invalidation": 0.0,
+     "n_revising": 7
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 247,
+     "input_tokens": 203567,
+     "output_tokens": 12437,
+     "seconds": 444.3300000000003,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 16,
+     "input_tokens": 18180,
+     "output_tokens": 960,
+     "seconds": 27.609999999999996,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 16,
+     "input_tokens": 92484,
+     "output_tokens": 32290,
+     "seconds": 1174.4900000000002,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 8,
+     "input_tokens": 14965,
+     "output_tokens": 818,
+     "seconds": 17.71,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.5555555555555556,
+      "acc_touched": 0.5555555555555556,
+      "balanced": 0.3333333333333333,
+      "stale": 1.0,
+      "over_invalidation": 0.3333333333333333,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 0.8333333333333333,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.8888888888888888,
+      "acc_touched": 0.8888888888888888,
+      "balanced": 0.9333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8333333333333334,
+      "acc_touched": 0.8333333333333334,
+      "balanced": 0.7666666666666666,
+      "stale": 0.3333333333333333,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.7777777777777778,
+      "acc_touched": 0.7777777777777778,
+      "balanced": 0.8666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.26666666666666666,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.7777777777777778,
+      "acc_touched": 0.7777777777777778,
+      "balanced": 0.8333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.3333333333333333,
+      "n_revising": 6
+     },
+     "LLM-direct": {
+      "acc_all": 0.7777777777777778,
+      "acc_touched": 0.7777777777777778,
+      "balanced": 0.875,
+      "stale": 0.16666666666666666,
+      "over_invalidation": 0.08333333333333333,
+      "n_revising": 6
+     },
+     "errors": []
+    },
+    {
+     "n": 8,
+     "BeliefGraph": {
+      "acc_all": 0.7777777777777778,
+      "acc_touched": 0.7777777777777778,
+      "balanced": 0.8181818181818181,
+      "stale": 0.0,
+      "over_invalidation": 0.36363636363636365,
+      "n_revising": 7
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.5714285714285714,
+      "stale": 0.8571428571428571,
+      "over_invalidation": 0.0,
+      "n_revising": 7
+     },
+     "errors": [
+      "unknown memory 'm_00b38b'"
+     ]
+    }
+   ]
+  },
+  "d031": {
+   "memories": 18,
+   "facts": 18,
+   "updates": 5,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.5777777777777777,
+    "LLM-direct": 0.9111111111111111
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.4444444444444444,
+     "acc_touched": 0.4444444444444444,
+     "balanced": 0.7352941176470589,
+     "stale": 0.0,
+     "over_invalidation": 0.5294117647058824,
+     "n_revising": 1
+    },
+    "LLM-direct": {
+     "acc_all": 0.9444444444444444,
+     "acc_touched": 0.9444444444444444,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 1
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 231,
+     "input_tokens": 175896,
+     "output_tokens": 11971,
+     "seconds": 324.84,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 10,
+     "input_tokens": 11035,
+     "output_tokens": 630,
+     "seconds": 11.170000000000002,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 10,
+     "input_tokens": 64741,
+     "output_tokens": 20633,
+     "seconds": 846.16,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 5,
+     "input_tokens": 8737,
+     "output_tokens": 270,
+     "seconds": 15.07,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.6111111111111112,
+      "acc_touched": 0.6111111111111112,
+      "balanced": 0.8235294117647058,
+      "stale": 0.0,
+      "over_invalidation": 0.35294117647058826,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.4444444444444444,
+      "acc_touched": 0.4444444444444444,
+      "balanced": 0.7352941176470589,
+      "stale": 0.0,
+      "over_invalidation": 0.5294117647058824,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": [
+      "unknown memory 'm_00f381'",
+      "unknown memory 'u_00f381'"
+     ]
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.4444444444444444,
+      "acc_touched": 0.4444444444444444,
+      "balanced": 0.7352941176470589,
+      "stale": 0.0,
+      "over_invalidation": 0.5294117647058824,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.7777777777777778,
+      "acc_touched": 0.7777777777777778,
+      "balanced": 0.9117647058823529,
+      "stale": 0.0,
+      "over_invalidation": 0.17647058823529413,
+      "n_revising": 1
+     },
+     "errors": [
+      "unknown memory 'm_0008e21'"
+     ]
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.4444444444444444,
+      "acc_touched": 0.4444444444444444,
+      "balanced": 0.7352941176470589,
+      "stale": 0.0,
+      "over_invalidation": 0.5294117647058824,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.9444444444444444,
+      "acc_touched": 0.9444444444444444,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d032": {
+   "memories": 16,
+   "facts": 18,
+   "updates": 7,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.5267857142857143,
+    "LLM-direct": 0.6071428571428571
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.4375,
+     "acc_touched": 0.4375,
+     "balanced": 0.9090909090909092,
+     "stale": 0.18181818181818182,
+     "over_invalidation": 0.0,
+     "n_revising": 11
+    },
+    "LLM-direct": {
+     "acc_all": 0.5625,
+     "acc_touched": 0.5625,
+     "balanced": 0.7181818181818183,
+     "stale": 0.36363636363636365,
+     "over_invalidation": 0.2,
+     "n_revising": 11
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 84,
+     "input_tokens": 76789,
+     "output_tokens": 5695,
+     "seconds": 362.58,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 14,
+     "input_tokens": 17060,
+     "output_tokens": 865,
+     "seconds": 25.579999999999995,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 14,
+     "input_tokens": 98807,
+     "output_tokens": 33112,
+     "seconds": 1330.95,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 7,
+     "input_tokens": 16117,
+     "output_tokens": 522,
+     "seconds": 18.04,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.5,
+      "acc_touched": 0.5,
+      "balanced": 0.875,
+      "stale": 0.25,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.75,
+      "acc_touched": 0.75,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "errors": [
+      "unknown memory 'm_005400'"
+     ]
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.8888888888888888,
+      "stale": 0.2222222222222222,
+      "over_invalidation": 0.0,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.45238095238095233,
+      "stale": 0.6666666666666666,
+      "over_invalidation": 0.42857142857142855,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.8174603174603174,
+      "stale": 0.2222222222222222,
+      "over_invalidation": 0.14285714285714285,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.375,
+      "acc_touched": 0.375,
+      "balanced": 0.3968253968253968,
+      "stale": 0.7777777777777778,
+      "over_invalidation": 0.42857142857142855,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.8166666666666667,
+      "stale": 0.2,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.5625,
+      "acc_touched": 0.5625,
+      "balanced": 0.65,
+      "stale": 0.7,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.8166666666666667,
+      "stale": 0.2,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 10
+     },
+     "LLM-direct": {
+      "acc_all": 0.5625,
+      "acc_touched": 0.5625,
+      "balanced": 0.65,
+      "stale": 0.7,
+      "over_invalidation": 0.0,
+      "n_revising": 10
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 0.4375,
+      "acc_touched": 0.4375,
+      "balanced": 0.9090909090909092,
+      "stale": 0.18181818181818182,
+      "over_invalidation": 0.0,
+      "n_revising": 11
+     },
+     "LLM-direct": {
+      "acc_all": 0.5625,
+      "acc_touched": 0.5625,
+      "balanced": 0.7181818181818183,
+      "stale": 0.36363636363636365,
+      "over_invalidation": 0.2,
+      "n_revising": 11
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d033": {
+   "memories": 18,
+   "facts": 18,
+   "updates": 4,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.6527777777777778,
+    "LLM-direct": 0.875
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.5555555555555556,
+     "acc_touched": 0.5555555555555556,
+     "balanced": 0.6923076923076923,
+     "stale": 0.0,
+     "over_invalidation": 0.6153846153846154,
+     "n_revising": 5
+    },
+    "LLM-direct": {
+     "acc_all": 0.6666666666666666,
+     "acc_touched": 0.6666666666666666,
+     "balanced": 0.6461538461538461,
+     "stale": 0.4,
+     "over_invalidation": 0.3076923076923077,
+     "n_revising": 5
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 91,
+     "input_tokens": 79551,
+     "output_tokens": 5332,
+     "seconds": 272.2600000000001,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 8,
+     "input_tokens": 9247,
+     "output_tokens": 500,
+     "seconds": 15.470000000000002,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 8,
+     "input_tokens": 45717,
+     "output_tokens": 16529,
+     "seconds": 669.1600000000001,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 4,
+     "input_tokens": 6522,
+     "output_tokens": 324,
+     "seconds": 11.07,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 0.7222222222222222,
+      "acc_touched": 0.7222222222222222,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.2777777777777778,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.7222222222222222,
+      "acc_touched": 0.7222222222222222,
+      "balanced": 0.8333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.3333333333333333,
+      "n_revising": 3
+     },
+     "LLM-direct": {
+      "acc_all": 0.8333333333333334,
+      "acc_touched": 0.8333333333333334,
+      "balanced": 0.9333333333333333,
+      "stale": 0.0,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 3
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.6111111111111112,
+      "acc_touched": 0.6111111111111112,
+      "balanced": 0.7307692307692308,
+      "stale": 0.0,
+      "over_invalidation": 0.5384615384615384,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.5555555555555556,
+      "acc_touched": 0.5555555555555556,
+      "balanced": 0.6923076923076923,
+      "stale": 0.0,
+      "over_invalidation": 0.6153846153846154,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6666666666666666,
+      "acc_touched": 0.6666666666666666,
+      "balanced": 0.6461538461538461,
+      "stale": 0.4,
+      "over_invalidation": 0.3076923076923077,
+      "n_revising": 5
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d034": {
+   "memories": 19,
+   "facts": 20,
+   "updates": 6,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 0.7368421052631579,
+    "LLM-direct": 0.6315789473684211
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 0.47368421052631576,
+     "acc_touched": 0.47368421052631576,
+     "balanced": 0.75,
+     "stale": 0.5,
+     "over_invalidation": 0.0,
+     "n_revising": 12
+    },
+    "LLM-direct": {
+     "acc_all": 0.3684210526315789,
+     "acc_touched": 0.3684210526315789,
+     "balanced": 0.7916666666666667,
+     "stale": 0.4166666666666667,
+     "over_invalidation": 0.0,
+     "n_revising": 12
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 99,
+     "input_tokens": 89671,
+     "output_tokens": 8281,
+     "seconds": 263.53000000000014,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 12,
+     "input_tokens": 14030,
+     "output_tokens": 754,
+     "seconds": 23.369999999999997,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 18,
+     "input_tokens": 104969,
+     "output_tokens": 29479,
+     "seconds": 1168.32,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 12,
+     "input_tokens": 21496,
+     "output_tokens": 704,
+     "seconds": 39.48,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": null,
+      "stale": null,
+      "over_invalidation": 0.0,
+      "n_revising": 0
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 0.9473684210526315,
+      "acc_touched": 0.9473684210526315,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.7894736842105263,
+      "acc_touched": 0.7894736842105263,
+      "balanced": 0.5,
+      "stale": 1.0,
+      "over_invalidation": 0.0,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 0.9473684210526315,
+      "acc_touched": 0.9473684210526315,
+      "balanced": 0.9666666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.06666666666666667,
+      "n_revising": 4
+     },
+     "LLM-direct": {
+      "acc_all": 0.6842105263157895,
+      "acc_touched": 0.6842105263157895,
+      "balanced": 0.5583333333333333,
+      "stale": 0.75,
+      "over_invalidation": 0.13333333333333333,
+      "n_revising": 4
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.7277777777777779,
+      "stale": 0.4444444444444444,
+      "over_invalidation": 0.1,
+      "n_revising": 9
+     },
+     "LLM-direct": {
+      "acc_all": 0.5789473684210527,
+      "acc_touched": 0.5789473684210527,
+      "balanced": 0.6888888888888889,
+      "stale": 0.2222222222222222,
+      "over_invalidation": 0.4,
+      "n_revising": 9
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 0.47368421052631576,
+      "acc_touched": 0.47368421052631576,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "LLM-direct": {
+      "acc_all": 0.3684210526315789,
+      "acc_touched": 0.3684210526315789,
+      "balanced": 0.5833333333333334,
+      "stale": 0.8333333333333334,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 0.47368421052631576,
+      "acc_touched": 0.47368421052631576,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "LLM-direct": {
+      "acc_all": 0.3684210526315789,
+      "acc_touched": 0.3684210526315789,
+      "balanced": 0.7916666666666667,
+      "stale": 0.4166666666666667,
+      "over_invalidation": 0.0,
+      "n_revising": 12
+     },
+     "errors": []
+    }
+   ]
+  },
+  "d035": {
+   "memories": 19,
+   "facts": 17,
+   "updates": 8,
+   "graph_unsupported": 0,
+   "mean_acc_touched": {
+    "BeliefGraph": 1.0,
+    "LLM-direct": 0.7960526315789473
+   },
+   "final": {
+    "BeliefGraph": {
+     "acc_all": 1.0,
+     "acc_touched": 1.0,
+     "balanced": 1.0,
+     "stale": 0.0,
+     "over_invalidation": 0.0,
+     "n_revising": 8
+    },
+    "LLM-direct": {
+     "acc_all": 0.7368421052631579,
+     "acc_touched": 0.7368421052631579,
+     "balanced": 0.7215909090909092,
+     "stale": 0.375,
+     "over_invalidation": 0.18181818181818182,
+     "n_revising": 8
+    }
+   },
+   "usage": {
+    "BeliefGraph-build": {
+     "calls": 96,
+     "input_tokens": 80533,
+     "output_tokens": 6032,
+     "seconds": 203.71999999999997,
+     "est_usd": 0
+    },
+    "BeliefGraph-read": {
+     "calls": 16,
+     "input_tokens": 15206,
+     "output_tokens": 974,
+     "seconds": 25.540000000000003,
+     "est_usd": 0
+    },
+    "LLM-direct": {
+     "calls": 16,
+     "input_tokens": 98462,
+     "output_tokens": 36293,
+     "seconds": 1329.5399999999997,
+     "est_usd": 0
+    },
+    "LLM-RAG": {
+     "calls": 8,
+     "input_tokens": 14797,
+     "output_tokens": 4595,
+     "seconds": 47.71,
+     "est_usd": 0
+    }
+   },
+   "steps": [
+    {
+     "n": 1,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 2,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 1
+     },
+     "LLM-direct": {
+      "acc_all": 0.8421052631578947,
+      "acc_touched": 0.8421052631578947,
+      "balanced": 0.9166666666666667,
+      "stale": 0.0,
+      "over_invalidation": 0.16666666666666666,
+      "n_revising": 1
+     },
+     "errors": []
+    },
+    {
+     "n": 3,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.9473684210526315,
+      "acc_touched": 0.9473684210526315,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 4,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "LLM-direct": {
+      "acc_all": 0.9473684210526315,
+      "acc_touched": 0.9473684210526315,
+      "balanced": 0.75,
+      "stale": 0.5,
+      "over_invalidation": 0.0,
+      "n_revising": 2
+     },
+     "errors": []
+    },
+    {
+     "n": 5,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.7368421052631579,
+      "acc_touched": 0.7368421052631579,
+      "balanced": 0.5642857142857143,
+      "stale": 0.8,
+      "over_invalidation": 0.07142857142857142,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 6,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.47368421052631576,
+      "acc_touched": 0.47368421052631576,
+      "balanced": 0.5785714285714286,
+      "stale": 0.2,
+      "over_invalidation": 0.6428571428571429,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 7,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 5
+     },
+     "LLM-direct": {
+      "acc_all": 0.6842105263157895,
+      "acc_touched": 0.6842105263157895,
+      "balanced": 0.5285714285714286,
+      "stale": 0.8,
+      "over_invalidation": 0.14285714285714285,
+      "n_revising": 5
+     },
+     "errors": []
+    },
+    {
+     "n": 8,
+     "BeliefGraph": {
+      "acc_all": 1.0,
+      "acc_touched": 1.0,
+      "balanced": 1.0,
+      "stale": 0.0,
+      "over_invalidation": 0.0,
+      "n_revising": 8
+     },
+     "LLM-direct": {
+      "acc_all": 0.7368421052631579,
+      "acc_touched": 0.7368421052631579,
+      "balanced": 0.7215909090909092,
+      "stale": 0.375,
+      "over_invalidation": 0.18181818181818182,
+      "n_revising": 8
+     },
+     "errors": []
+    }
+   ]
+  }
+ },
+ "pooled": {
+  "BeliefGraph": {
+   "final_acc": 0.7469421345714139,
+   "final_balanced": 0.855682634359105,
+   "mean_step_balanced": 0.8629590364241829,
+   "stale": 0.12964365881032547,
+   "over_invalidation": 0.15899107247146463
+  },
+  "LLM-direct": {
+   "final_acc": 0.6254061442094264,
+   "final_balanced": 0.7308593027343027,
+   "mean_step_balanced": 0.7530999460050143,
+   "stale": 0.39080587622254287,
+   "over_invalidation": 0.14747551830885164
+  }
+ }
+}
