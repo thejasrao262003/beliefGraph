@@ -8,8 +8,8 @@ its own S-split haystack, in date order. The pipeline, every step by the same sm
 1. extract: the user's facts, one call per session (user turns only);
 2. revise: each fact of a later session is read against the 12 nearest stored facts by
    BeliefGraph's implicit-update reader, extended for open-world chat: most statements are new
-   information, so "no target" is allowed. A superseded or retracted fact leaves the active
-   memory; a hedged one stays, marked uncertain;
+   information, so "no target" is allowed. A superseded or retracted fact is kept but labelled
+   as no longer current, with what replaced it and when; a hedged one is marked uncertain;
 3. answer from the 10 facts nearest the question, and judge with LongMemEval's own prompt for
    this category.
 
@@ -126,8 +126,17 @@ def read_open(llm, qid: str, store: list[dict], fact: dict, k: int = 12) -> tupl
     return target, relation if relation in ("retracts", "supersedes", "hedges") else "hedges", None
 
 
-def memory_lines(facts: list[dict]) -> list[str]:
-    return [f"[{f['observed']}] {f['text']}" + (" (uncertain)" if f["status"] == "uncertain" else "") for f in facts]
+def memory_lines(facts: list[dict], labels: bool = True) -> list[str]:
+    """Dated facts; with ``labels``, BeliefGraph's revision status (append-only memory has none)."""
+    def mark(f: dict) -> str:
+        if not labels:
+            return ""
+        if f["status"] == "uncertain":
+            return " (uncertain)"
+        if f["status"] == "superseded":
+            return f" (no longer current: replaced on {f['replaced_on']} by \"{f['replaced_by']}\")"
+        return ""
+    return [f"[{f['observed']}] {f['text']}{mark(f)}" for f in facts]
 
 
 def answer(llm, note: str, question: str, today: str, context: list[str] | str) -> str:
@@ -178,6 +187,7 @@ def run_item(llm, item: dict, distractors: int, k_answer: int = 10, workers: int
             if target:
                 events.append({"update": f["id"], "target": target, "relation": relation})
                 byid[target]["status"] = "uncertain" if relation == "hedges" else "superseded"
+                byid[target]["replaced_on"], byid[target]["replaced_by"] = f["observed"], f["text"]
         store += new
     today = item["question_date"]
     q = item["question"]
@@ -191,13 +201,17 @@ def run_item(llm, item: dict, distractors: int, k_answer: int = 10, workers: int
 
     live = [f for f in store if f["status"] != "superseded"]
     full = recent_history(sessions, history_chars)
-    contexts = {"BeliefGraph": memory_lines(top(live)), "Append-only": memory_lines(top(store)), "Full history": full}
+    # BeliefGraph keeps revised facts as labelled history (a TMS keeps OUT beliefs): questions
+    # about the previous value need them. "current only" drops them (the first design).
+    contexts = {"BeliefGraph": memory_lines(top(store)), "BeliefGraph (current only)": memory_lines(top(live)),
+                "Append-only": memory_lines(top(store), labels=False), "Full history": full}
     out = {"question_id": qid, "question": q, "answer": item["answer"], "sessions": [s[0] for s in sessions],
            "facts": len(store), "superseded": sum(f["status"] == "superseded" for f in store),
            "uncertain": sum(f["status"] == "uncertain" for f in store), "events": events, "errors": errors,
            "methods": {}}
     for m, ctx in contexts.items():
-        tag = {"BeliefGraph": "bg", "Append-only": "append", "Full history": "full"}[m]
+        tag = {"BeliefGraph": "bghist", "BeliefGraph (current only)": "bg", "Append-only": "append",
+               "Full history": "full"}[m]
         try:
             resp = answer(llm, f"{qid} qa-{tag}", q, today, ctx)
             ok = judge(llm, f"{qid} judge-{tag}", q, item["answer"], resp)

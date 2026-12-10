@@ -398,6 +398,31 @@ Every store so far came with the rules its memories were derived by. A deployed 
 
 An assistant that writes a memory does know why it wrote it, so we also tested the setting where each memory carries a one-sentence reason noted when it was written (``Because \dots''), with the rules still hidden. The note names only the route that was used, never the alternatives, and the model writes it from the facts and memories that route rests on. Rules are induced from the noted memories, and each memory also gets a rule written from its own note. BeliefGraph then reaches 0.852 on the dossiers, 0.979 on ProofWriter and 0.892 on STALE, and beats both baselines on every dataset, which see the same notes and rules (Table~\ref{tab:hidden}). On ProofWriter it scores higher than with the given rules, because the note names the exact premises and routing among 12 rules is no longer needed. On the dossiers it stays 9 points below the given-rule result: the note records one route, so a memory with two routes loses one of them. BeliefGraph's advantage therefore does not need a hand-written rule base, but it does need the memory's reason, either as a rule or as a note made when the memory was written.
 
+\subsection{Real dialogue: LongMemEval}
+\label{sec:lme}
+
+\begin{table}[t]
+\caption{LongMemEval S, the 78 knowledge-update questions, Gemma-4-12B for every step and as judge. Accuracy; W/L: questions BeliefGraph answers correctly and the other method does not, and the reverse; $p$: exact McNemar test.}
+\label{tab:lme}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Memory used to answer & Acc. & W/L & $p$ \\
+\midrule
+BeliefGraph, revised facts kept and labelled & \textbf{0.795} & -- & -- \\
+BeliefGraph, current facts only & 0.705 & 9/2 & 0.065 \\
+Append-only facts with dates & 0.756 & 5/2 & 0.45 \\
+Recent history ($\sim$30k tokens) & 0.436 & 30/2 & $2\!\times\!10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All our other data are generated or converted. LongMemEval~\cite{wu2025longmemeval} instead asks about facts a user stated in real-looking chat sessions; in its knowledge-update category the fact changed in a later session, and the answer is the new value. We used the standard S setting: about 48 sessions and 115k tokens of history per question, with the dataset's own judge prompt for this category. Every step is done by Gemma: it extracts the user's facts from each session (245 per question on average), and each new fact is read against the 12 nearest stored facts by our implicit-update reader, extended with a ``no target'' answer, since in conversation most statements are simply new. A superseded or retracted fact is marked as no longer current, and a hedged one as uncertain. The question is answered from the 10 facts nearest to it. LongMemEval asks only about facts, so this tests the reader on real dialogue, not derived memories. The judge is Gemma, not the GPT-4o judge of the original paper, so the numbers are not comparable to published ones.
+
+Our first design dropped revised facts from memory and scored 0.705, below an append-only memory that keeps every fact with its date (0.756). Six of its eight losses were questions about the previous value (``what was my previous goal'', ``did I switch to more water or less''). A truth-maintenance system keeps beliefs it no longer holds, labelled as such, and doing the same, each revised fact labelled with what replaced it and when, gives 0.795 (Table~\ref{tab:lme}). We report both because the second design came from this failure analysis. BeliefGraph then answers 5 questions that the append-only memory gets wrong, by picking a stale value such as a superseded personal best, and loses 2; the difference is not significant on 78 questions. Both memories far outscore giving the model as much recent history as fits a small model's context (0.436). The reader marked 11 of the 245 facts per question as superseded. On direct facts with dates attached, a careful reader of an append-only memory can often pick the newer value itself; BeliefGraph's larger gains are on derived memories, which this benchmark does not test.
+
 \subsection{Cost and scale}
 
 \begin{figure}[t]

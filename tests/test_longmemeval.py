@@ -42,7 +42,7 @@ def test_superseded_fact_leaves_memory_and_methods_are_judged():
     r = run_item(fake, item(), 1, workers=1)
     assert r["facts"] == 3 and r["superseded"] == 1 and r["errors"] == []
     assert r["events"] == [{"update": "e_02_00", "target": "e_00_00", "relation": "supersedes"}]
-    assert r["methods"]["BeliefGraph"]["correct"] is True
+    assert r["methods"]["BeliefGraph (current only)"]["correct"] is True
     assert r["methods"]["Append-only"]["correct"] is False  # the fake answers with the old value when both are shown
 
 
@@ -53,3 +53,14 @@ def test_all_sessions_and_recent_history_budget():
     assert [s[0] for s in ss] == ["a1", "x1", "a2"]
     h = recent_history(ss, 120)
     assert h and all("2023/11/30" in x for x in h)  # only the newest session fits
+
+
+def test_revised_facts_stay_as_labelled_history():
+    from beliefbench.longmemeval import memory_lines
+
+    lines = memory_lines([{"observed": "d1", "text": "A.", "status": "superseded", "replaced_on": "d2",
+                           "replaced_by": "B."}, {"observed": "d2", "text": "B.", "status": "active"}])
+    assert lines == ['[d1] A. (no longer current: replaced on d2 by "B.")', "[d2] B."]
+
+    assert memory_lines([{"observed": "d1", "text": "A.", "status": "superseded", "replaced_on": "d2",
+                          "replaced_by": "B."}], labels=False) == ["[d1] A."]

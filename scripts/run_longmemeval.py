@@ -20,7 +20,7 @@ from beliefbench.longmemeval import LME_VERSION, run_item
 from beliefgraph.cache import CachedLLM
 from beliefgraph.llm import PROVIDERS, make_llm
 
-METHODS = ("BeliefGraph", "Append-only", "Full history")
+METHODS = ("BeliefGraph", "BeliefGraph (current only)", "Append-only", "Full history")
 
 
 def mcnemar(a: list[bool], b: list[bool]) -> dict:
