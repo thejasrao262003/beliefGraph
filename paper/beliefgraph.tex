@@ -310,6 +310,33 @@ MQuAKE-T, 443 mem. & \textbf{0.961} & 0.500 & 0.646 & 0.532 & -- \\
 
 Mem0 and Graphiti were not designed for this task, and Table~\ref{tab:memsys} shows it. Mem0 does notice change: it updates or deletes the fact an update targets for 39--75\% of updates. But on the dossiers, ProofWriter and the large MQuAKE stores, only 1--15\% of updates lead it to touch any stored conclusion. It does better on STALE and the small MQuAKE stores (38--47\%), where a plan rests on a single fact and is often worded like it, so similarity search finds it. Graphiti invalidates contradicted edges but never touches a derived conclusion, and stays at or near 0.5 everywhere. Both systems would need a notion of ``derived from'' to do better. Adding one is the contribution of this paper.
 
+\subsection{What each part contributes}
+
+\begin{table}[t]
+\caption{Ablations of v0.8 on Gemma-4-12B. Bal.: balanced accuracy (revise vs keep). Exact: accuracy of the exact action (keep, withdraw, recompute, uncertain). Each row removes one part.}
+\label{tab:ablation}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+& \multicolumn{2}{c}{Long} & \multicolumn{2}{c}{ProofWriter} & \multicolumn{2}{c}{STALE} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Variant & Bal. & Exact & Bal. & Exact & Bal. & Exact \\
+\midrule
+Full v0.8 & 0.946 & 0.855 & 0.847 & 0.753 & 0.892 & 0.834 \\
+Greedy routing & 0.875 & 0.792 & 0.840 & 0.734 & 0.892 & 0.834 \\
+Embedding routing & 0.849 & 0.756 & 0.708 & 0.560 & 0.886 & 0.828 \\
+One option order & 0.935 & 0.853 & 0.872 & 0.763 & 0.892 & 0.834 \\
+One grounding sample & 0.945 & 0.855 & 0.862 & 0.773 & 0.892 & 0.834 \\
+No source reliability & 0.946 & 0.802 & 0.847 & 0.592 & 0.892 & 0.834 \\
+No alternatives (cascade) & 0.809 & 0.664 & 0.852 & 0.755 & 0.892 & 0.834 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} removes one part at a time, replaying every unchanged call from the cache. Routing matters most. Replacing the model's rule choice with the embedding's nearest rule costs 10 points on the long dossiers and 14 on ProofWriter, and dropping the joint per-entity assignment costs 7 points on the dossiers, where many memories look alike (paired 95\% CI $[-0.108, -0.037]$). Collapsing each memory's alternatives into one AND set, which is what a provenance cascade does, costs 14 points on the dossiers: over-invalidation rises from 0.03 to 0.31. ProofWriter and STALE do not show it, because their updates rarely remove one support while another survives. Source reliability does not change which memories are revised, so balanced accuracy cannot see it, but without it memories that should become uncertain are withdrawn or recomputed instead: exact-action accuracy falls by 5 points on the dossiers, 16 on ProofWriter and 15 on MQuAKE-T, where a fifth of the edits come from unverified sources. Two parts did not earn their cost. A second option order and three grounding samples instead of one change no score by more than 2.5 points in either direction, and dropping them would cut graph-building calls by about half.
+
 \subsection{Cost and scale}
 
 \begin{figure}[t]

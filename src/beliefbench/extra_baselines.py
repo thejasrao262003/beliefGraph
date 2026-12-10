@@ -29,7 +29,7 @@ from beliefgraph.core import UpdateReading, _load_json, revise
 
 AGENTIC_VERSION = "llm-agentic-v1"
 REDERIVE_VERSION = "llm-rederive-v1"
-STATEGRAPH_VERSION = "stategraph-style-v1"
+STATEGRAPH_VERSION = "stategraph-style-v2"  # v2: the rules nearest the memory are shown as context
 
 
 def cascade_justifications(justs: dict[str, list[list[str]]]) -> dict[str, list[list[str]]]:
@@ -157,8 +157,8 @@ def llm_rederive(llm, view: dict, note: str, k_items: int = 8, k_policies: int =
 
 SG_EDGE_PROMPT = """\
 You maintain the dependency graph of an AI assistant's memory. You receive one stored MEMORY \
-(a conclusion or plan) and CANDIDATE items it might depend on (facts it observed, or other \
-memories). For each candidate, ask: if this candidate were no longer true, would the memory \
+(a conclusion or plan), CANDIDATE items it might depend on (facts it observed, or other \
+memories), and the RULES the assistant applies, for context. For each candidate, ask: if this candidate were no longer true, would the memory \
 have to change?
 - "strict": yes - the memory would no longer hold (or would have to be redone);
 - "weak": partly - the memory would be less certain but could still stand;
@@ -171,15 +171,28 @@ Every candidate id must appear exactly once.
 SG_VERIFY_PROMPT = """\
 You maintain an AI assistant's memory. A stored MEMORY depended on some items that are no \
 longer valid (FAILED). Decide whether the memory is still fully supported by its REMAINING \
-dependencies alone, through an independent line of support that does not use any failed item.
+dependencies alone, through an independent line of support that does not use any failed item. \
+The RULES the assistant applies are given for context.
 
 OUTPUT: a single JSON object, no prose: {"supported": true | false}
 """
 
 
 class StateGraphStyle:
-    def __init__(self, llm, k_candidates: int = 8, workers: int = 8):
-        self.llm, self.k, self.workers = llm, k_candidates, workers
+    def __init__(self, llm, k_candidates: int = 8, k_rules: int = 4, workers: int = 8):
+        self.llm, self.k, self.k_rules, self.workers = llm, k_candidates, k_rules, workers
+
+    def _rules(self, view: dict, text: str) -> list[str]:
+        from beliefgraph.retrieve import DenseIndex
+
+        pols = view.get("policies", [])
+        if not pols:
+            return []
+        key = id(view.get("policies"))
+        if getattr(self, "_pkey", None) != key:
+            self._pidx = DenseIndex([(str(i), p["text"]) for i, p in enumerate(pols)])
+            self._pkey = key  # set after the index, so a concurrent reader never sees a stale one
+        return [pols[int(i)]["text"] for i in self._pidx.rank(text)[: self.k_rules]]
 
     def build(self, view: dict) -> dict[str, dict[str, str]]:
         """Memory id -> {dependency id: "strict" | "weak"} (write time)."""
@@ -193,7 +206,8 @@ class StateGraphStyle:
         def one(m: dict) -> tuple[str, dict[str, str]]:
             cands = [i for i in idx.rank(m["text"]) if i != m["id"]][: self.k]
             msg = json.dumps({"memory": {"id": m["id"], "text": m["text"]},
-                              "candidates": [{"id": i, "text": text[i]} for i in cands]}, indent=1)
+                              "candidates": [{"id": i, "text": text[i]} for i in cands],
+                              "rules": self._rules(view, m["text"])}, indent=1)
             try:
                 edges = _load_json(self.llm(SG_EDGE_PROMPT, msg, f"{sid} sgedge.{m['id']}")).get("edges") or {}
             except (json.JSONDecodeError, ValueError):
@@ -223,7 +237,8 @@ class StateGraphStyle:
             if not rest:
                 return m, False
             msg = json.dumps({"memory": text[m], "failed": [text[i] for i in gone if i in text],
-                              "remaining": [text[i] for i in rest if i in text]}, indent=1)
+                              "remaining": [text[i] for i in rest if i in text],
+                              "rules": self._rules(view, text[m])}, indent=1)
             try:
                 return m, bool(_load_json(self.llm(SG_VERIFY_PROMPT, msg, f"{note}.{m}")).get("supported"))
             except (json.JSONDecodeError, ValueError):
