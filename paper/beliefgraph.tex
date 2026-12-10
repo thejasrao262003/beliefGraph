@@ -39,7 +39,7 @@
 \maketitle
 
 \begin{abstract}
-An assistant with long-term memory stores facts it observed and conclusions it derived from them. When a fact changes, some conclusions must be withdrawn or recomputed, some should become uncertain, and the rest should stay. Current memory systems update or invalidate the changed fact but do not track what was derived from it. Giving the model the whole store at every update works for small stores and strong models, but it breaks down on 7--12B open models as the store grows. BeliefGraph records, when a memory is written, why it is believed: a small model picks the rule that produced the memory and links the rule's conditions to stored items, giving an OR-of-AND justification. When an update arrives, the model reads only the update and its 12 nearest facts, and a truth-maintenance propagation step with no LLM assigns every memory an action. No call ever sees the whole store. Across six open models of 7--12B parameters and three datasets, BeliefGraph beats whole-store prompting and retrieval in 17 of 18 model--dataset pairs. With Gemma-4-12B it reaches a balanced accuracy of 0.935 on long dossiers, against 0.752 for whole-store prompting, 0.527 for Mem0 and 0.500 for Graphiti. On a 443-memory MQuAKE-T store it scores 0.961 using 1.4k input tokens per update; whole-store prompting uses 59k tokens and scores 0.500, the same as changing nothing. We also report the variants that did not work and where the remaining errors come from.
+An assistant with long-term memory stores facts it observed and conclusions it derived from them. When a fact changes, some conclusions must be withdrawn or recomputed, some should become uncertain, and the rest should stay. Current memory systems update or invalidate the changed fact but do not track what was derived from it. Giving the model the whole store at every update works for small stores and strong models, but it breaks down on 7--12B open models as the store grows. BeliefGraph records, when a memory is written, why it is believed: a small model picks the rule that produced the memory and links the rule's conditions to stored items, giving an OR-of-AND justification. When an update arrives, the model reads only the update and its 12 nearest facts, and a truth-maintenance propagation step with no LLM assigns every memory an action. No call ever sees the whole store. Across six open models of 7--12B parameters and three datasets, BeliefGraph beats whole-store prompting and retrieval in 17 of 18 model--dataset pairs. With Gemma-4-12B it reaches a balanced accuracy of 0.946 on long dossiers, against 0.748 for whole-store prompting, 0.527 for Mem0 and 0.500 for Graphiti. On a 443-memory MQuAKE-T store it scores 0.961 using 1.4k input tokens per update; whole-store prompting uses 59k tokens and scores 0.500, the same as changing nothing. We also report the variants that did not work and where the remaining errors come from.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -170,7 +170,7 @@ Fig.~\ref{fig:arch} shows the system. It wraps any chat model behind an OpenAI-c
 \label{sec:tried}
 
 \begin{table}[t]
-\caption{Variants in the order we built them. Scores are balanced accuracy unless marked; ``touched'' is plain accuracy on memories of scenarios that received an update.}
+\caption{Variants in the order we built them. Scores are balanced accuracy unless marked; ``touched'' is plain accuracy on memories of scenarios that received an update. Development runs, made before the stream-date fix (Section~\ref{sec:setup}).}
 \label{tab:versions}
 \centering
 \footnotesize
@@ -229,7 +229,7 @@ MQuAKE-T & \cite{zhong2023mquake} & 36 / 1 / 1 & 423 / 140 / 443 & 70 / 96 / 96 
 \end{tabular}
 \end{table}
 
-\textit{Datasets} (Table~\ref{tab:data}). Our own data starts from a graph: a generator samples a justification structure, a deterministic labeller computes gold actions, and only then is each node rendered to text by Gemini 3.5 Flash. Rendered scenarios pass automatic leak and consistency checks (no memory may state its own justification) and a review. We differentially tested the labeller against Veritas-TMS. The 63 small scenarios cover chains, multiple OR supports, AND premises with an alternative, and weak or hedged updates. Long dossiers compose 4--7 such motifs around one entity with shared facts and 4--8 updates, so many memories look alike. ProofWriter~\cite{tafjord2021proofwriter} (depth 5, natural-language rules, open-world without negation) gives its gold graph through the proofs; we add updates. STALE~\cite{chao2026stale} gives plans that rest on old statements, with implicit updates; we pack stores so that no update has two plausible targets. MQuAKE-T~\cite{zhong2023mquake} gives real Wikidata edits with multi-hop consequences; we deduplicate facts and rules within each store.
+\textit{Datasets} (Table~\ref{tab:data}). Our own data starts from a graph: a generator samples a justification structure, a deterministic labeller computes gold actions, and only then is each node rendered to text by Gemini 3.5 Flash. Rendered scenarios pass automatic leak and consistency checks (no memory may state its own justification) and a review. We differentially tested the labeller against Veritas-TMS. The 63 small scenarios cover chains, multiple OR supports, AND premises with an alternative, and weak or hedged updates. Long dossiers compose 4--7 such motifs around one entity with shared facts and 4--8 updates, so many memories look alike. ProofWriter~\cite{tafjord2021proofwriter} (depth 5, natural-language rules, open-world without negation) gives its gold graph through the proofs; we add updates. STALE~\cite{chao2026stale} gives plans that rest on old statements, with implicit updates; we pack stores so that no update has two plausible targets. MQuAKE-T~\cite{zhong2023mquake} gives real Wikidata edits with multi-hop consequences; we deduplicate facts and rules within each store. An early version of our stream builder dated updates from a fixed day, so in four long dossiers an update arrived before the fact it changes and was ignored by every method; all results in Section~\ref{sec:results} use the corrected streams.
 
 \textit{Models.} The open models are Gemma-4-12B-it (our baseline), Qwen3.5-9B, Granite-4.1-8B, Llama-3.1-8B, Ministral-3-8B and Olmo-3-7B, plus Qwen3.5-4B/2B/0.8B and Phi-4-mini for a size ladder. All are served unmodified with vLLM~\cite{kwon2023vllm} on single NVIDIA H100 or L40S GPUs; none is fine-tuned. Claude Opus 5.5 and Haiku 5.5 appear only in the first study. Every call is cached, so every reported run replays without model access.
 
@@ -264,7 +264,7 @@ Table~\ref{tab:small} is where we started, and it was humbling. On small stores 
 \subsection{Six open models, three datasets}
 
 \begin{table*}[t]
-\caption{Balanced accuracy of BeliefGraph v0.8 (BG), whole-store prompting (Whole) and retrieval (RAG), same model in each row. Best in each group in bold.}
+\caption{Balanced accuracy of BeliefGraph v0.8 (BG), whole-store prompting (Whole) and retrieval (RAG), same model in each row. Best in each group in bold. $^*$: BG better than both baselines, paired Wilcoxon signed-rank test over stores, Holm-corrected over all 36 comparisons, $p<0.05$.}
 \label{tab:ladder}
 \centering
 \footnotesize
@@ -274,17 +274,17 @@ Table~\ref{tab:small} is where we started, and it was humbling. On small stores 
 \cmidrule(r{14pt}){2-4}\cmidrule(r{14pt}){5-7}\cmidrule{8-10}
 Model & BG & Whole & RAG & BG & Whole & RAG & BG & Whole & RAG \\
 \midrule
-Gemma-4-12B & \textbf{0.935} & 0.752 & 0.730 & \textbf{0.847} & 0.620 & 0.636 & \textbf{0.892} & 0.756 & 0.750 \\
-Qwen3.5-9B & \textbf{0.841} & 0.595 & 0.641 & \textbf{0.901} & 0.531 & 0.490 & \textbf{0.787} & 0.599 & 0.689 \\
-Granite-4.1-8B & \textbf{0.831} & 0.633 & 0.654 & \textbf{0.856} & 0.664 & 0.635 & \textbf{0.777} & 0.706 & 0.664 \\
-Ministral-3-8B & \textbf{0.854} & 0.625 & 0.607 & \textbf{0.836} & 0.514 & 0.569 & \textbf{0.841} & 0.594 & 0.663 \\
-Llama-3.1-8B & \textbf{0.779} & 0.540 & 0.653 & \textbf{0.759} & 0.401 & 0.594 & \textbf{0.685} & 0.492 & 0.667 \\
-Olmo-3-7B & \textbf{0.696} & 0.537 & 0.618 & \textbf{0.618} & 0.456 & 0.544 & 0.512 & 0.531 & \textbf{0.653} \\
+Gemma-4-12B & \textbf{0.946}$^*$ & 0.748 & 0.727 & \textbf{0.847} & 0.620 & 0.636 & \textbf{0.892}$^*$ & 0.756 & 0.750 \\
+Qwen3.5-9B & \textbf{0.856}$^*$ & 0.595 & 0.642 & \textbf{0.904}$^*$ & 0.531 & 0.490 & \textbf{0.787}$^*$ & 0.599 & 0.689 \\
+Granite-4.1-8B & \textbf{0.835}$^*$ & 0.616 & 0.646 & \textbf{0.856}$^*$ & 0.664 & 0.635 & \textbf{0.777} & 0.706 & 0.664 \\
+Ministral-3-8B & \textbf{0.857}$^*$ & 0.624 & 0.605 & \textbf{0.850}$^*$ & 0.514 & 0.569 & \textbf{0.841}$^*$ & 0.594 & 0.663 \\
+Llama-3.1-8B & \textbf{0.791}$^*$ & 0.547 & 0.649 & \textbf{0.773} & 0.401 & 0.594 & \textbf{0.685} & 0.492 & 0.667 \\
+Olmo-3-7B & \textbf{0.696} & 0.533 & 0.619 & \textbf{0.646} & 0.456 & 0.544 & 0.512 & 0.531 & \textbf{0.653} \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:ladder} runs v0.8 on six open models. BeliefGraph wins 17 of the 18 model--dataset pairs, typically by 15--30 points. The exception is Olmo-3-7B on STALE, where updates never name their target. Olmo finds the right earlier statement for only 62 of 185 updates (Gemma: 154), and its graph cannot compensate. On merged streams the whole-store baseline mostly gives up. On the 143-memory stream with thinking off, every model's whole-store answers score between 0.495 and 0.529. Most models keep everything; Llama flags 98\% of memories that should stay. BeliefGraph v0.4 scores 0.678--0.921 on the same stream.
+Table~\ref{tab:ladder} runs v0.8 on six open models. BeliefGraph has the highest score in 17 of the 18 model--dataset pairs, with a median margin of 18 points over the stronger baseline. In 11 pairs the gain over both baselines is significant after Holm correction. Most of the other pairs are on ProofWriter, where only 18 of the 36 stores contain both memories to revise and memories to keep, so the test has little power, or involve the two weakest models. The exception is Olmo-3-7B on STALE, where updates never name their target. Olmo finds the right earlier statement for only 62 of 185 updates (Gemma: 154), and its graph cannot compensate. On merged streams the whole-store baseline mostly gives up. On the 143-memory stream with thinking off, every model's whole-store answers score between 0.495 and 0.529. Most models keep everything; Llama flags 98\% of memories that should stay. BeliefGraph v0.4 scores 0.678--0.921 on the same stream.
 
 \subsection{Memory systems}
 
@@ -298,7 +298,7 @@ Table~\ref{tab:ladder} runs v0.8 on six open models. BeliefGraph wins 17 of the 
 \toprule
 Dataset & BG & Whole & RAG & Mem0 & Graphiti \\
 \midrule
-Long dossiers & \textbf{0.935} & 0.752 & 0.730 & 0.527 & 0.500 \\
+Long dossiers & \textbf{0.946} & 0.748 & 0.727 & 0.527 & 0.500 \\
 ProofWriter & \textbf{0.847} & 0.620 & 0.636 & 0.500 & 0.489 \\
 STALE v2 & \textbf{0.892} & 0.756 & 0.750 & 0.684 & 0.500 \\
 MQuAKE-T, $\sim$12 mem. & 0.963 & \textbf{0.984} & 0.725 & 0.594 & -- \\
