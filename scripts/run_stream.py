@@ -21,6 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 from beliefbench.beliefgraph_eval import load_accepted, load_rendered
+from beliefbench.extra_baselines import (StateGraphStyle, cascade_justifications, llm_agentic_store,
+                                        llm_rederive)
 from beliefbench.llm_baselines import DIRECT_STORE_VERSION, llm_direct_store, llm_rag_store
 from beliefbench.schema import Action
 from beliefbench.stream import gold_after, merge, step_view, touched
@@ -30,6 +32,8 @@ from beliefgraph.llm import PROVIDERS, make_llm
 from beliefgraph.prompts import BUILD_VERSION, READ_VERSION
 
 RUNS = ["pilot40-render-v10", "validate-v11", "validate-v11-f3-retry", "validate-v12"]
+METHODS = ("BeliefGraph", "LLM-direct", "LLM-RAG", "Cascade", "LLM-agentic", "LLM-rederive", "StateGraph-style")
+EXTRA = {"cascade": "Cascade", "agentic": "LLM-agentic", "rederive": "LLM-rederive", "stategraph": "StateGraph-style"}
 REVISING = {Action.WITHDRAW, Action.RECOMPUTE, Action.SUPERSEDE, Action.UNCERTAIN}
 
 
@@ -51,7 +55,7 @@ def step_score(gold: dict, pred: dict, focus: set[str]) -> dict:
 def pooled(sizes: dict) -> dict:
     """Per-scenario runs: means over dossiers of the final-step and step-averaged scores."""
     out = {}
-    for m in ("BeliefGraph", "LLM-direct", "LLM-RAG"):
+    for m in METHODS:
         if not all(m in r["final"] for r in sizes.values()):
             continue
         finals = [r["final"][m] for r in sizes.values()]
@@ -59,8 +63,9 @@ def pooled(sizes: dict) -> dict:
         out[m] = {"final_acc": sum(f["acc_all"] for f in finals) / len(finals),
                   "final_balanced": sum(bal) / len(bal) if bal else None,
                   "mean_step_balanced": sum(
-                      sum(s[m]["balanced"] for s in r["steps"] if s[m]["balanced"] is not None)
-                      / max(1, sum(s[m]["balanced"] is not None for s in r["steps"])) for r in sizes.values()) / len(sizes),
+                      sum(s[m]["balanced"] for s in r["steps"] if m in s and s[m]["balanced"] is not None)
+                      / max(1, sum(m in s and s[m]["balanced"] is not None for s in r["steps"]))
+                      for r in sizes.values()) / len(sizes),
                   "stale": sum(f["stale"] or 0 for f in finals) / len(finals),
                   "over_invalidation": sum(f["over_invalidation"] or 0 for f in finals) / len(finals)}
     return out
@@ -68,11 +73,13 @@ def pooled(sizes: dict) -> dict:
 
 def usage_of(raw_dir: Path, store_id: str) -> dict:
     out = {m: Counter() for m in ("BeliefGraph-build", "BeliefGraph-read", "LLM-direct", "LLM-RAG")}
+    prefixes = (("direct", "LLM-direct"), ("rag", "LLM-RAG"), ("agentic", "LLM-agentic"),
+                ("rederive", "LLM-rederive"), ("sg", "StateGraph-style"), ("read", "BeliefGraph-read"))
     for f in raw_dir.glob(f"{store_id}.*.json"):
         rec = json.loads(f.read_text())
         stage = rec["note"].split(" ", 1)[1]
-        m = "LLM-direct" if stage.startswith("direct") else "LLM-RAG" if stage.startswith("rag") \
-            else "BeliefGraph-read" if stage.startswith("read") else "BeliefGraph-build"
+        m = next((name for p, name in prefixes if stage.startswith(p)), "BeliefGraph-build")
+        out.setdefault(m, Counter())
         u = rec.get("usage") or {}
         out[m].update({"calls": 1, "input_tokens": u.get("input_tokens") or 0,
                        "output_tokens": u.get("output_tokens") or 0, "seconds": u.get("seconds") or 0,
@@ -100,6 +107,9 @@ def main() -> None:
     ap.add_argument("--runs", nargs="+", default=None, help="rendered runs (default: the accepted pilot runs)")
     ap.add_argument("--store-workers", type=int, default=6, help="--per-scenario: stores processed concurrently")
     ap.add_argument("--rag", action="store_true", help="also run the retrieval (RAG) baseline")
+    ap.add_argument("--extra", nargs="*", default=[], choices=list(EXTRA),
+                    help="stronger baselines (beliefbench.extra_baselines); rederive is scored at the final step only")
+    ap.add_argument("--only", nargs="*", default=[], help="--per-scenario: only these stores (e.g. d000 d001)")
     ap.add_argument("--read-implicit", action="store_true", help="reader v3: implicit updates, 12 candidate facts")
     ap.add_argument("--variant", default="v0.4", choices=["v0.4", "v0.6", "v0.7", "v0.8"],
                     help="v0.2 builder settings: v0.4 (sample-vote-adjudicate) or v0.6 (+ one policy per entity)")
@@ -129,6 +139,8 @@ def main() -> None:
         print(f"K={k}: {len(store['memories'])} memories, {len(store['evidence'])} facts, {len(store['updates'])} updates, "
               f"~{chars // 4:,} tokens; BeliefGraph {n_build} build + {len(store['updates'])} read calls, "
               f"LLM-direct {len(store['updates'])} whole-store calls")
+    if args.only:  # a subset of stores (smoke tests)
+        plans = [p for p in plans if p[0] in set(args.only)]
     if args.dry_run:
         return
     try:
@@ -161,6 +173,8 @@ def main() -> None:
         sid = store["scenario"]
         graph = bg.build(step_view(store, 0), batch_size=args.batch_size)
         n_up = len(store["updates"])
+        sg = StateGraphStyle(cached, workers=args.workers) if "stategraph" in args.extra else None
+        sg_deps = sg.build(step_view(store, 0)) if sg else None
         # Every per-update call is independent of the others (BeliefGraph reads one update;
         # LLM-direct sees the store after n updates), so they can run concurrently.
         from concurrent.futures import ThreadPoolExecutor
@@ -172,6 +186,10 @@ def main() -> None:
                        for n in range(1, n_up + 1)]
             rags = [pool.submit(llm_rag_store, cached, step_view(store, n), f"{sid} rag{n}")
                     for n in range(1, n_up + 1)] if args.rag else []
+            agentic = [pool.submit(llm_agentic_store, cached, step_view(store, n), f"{sid} agentic{n}")
+                       for n in range(1, n_up + 1)] if "agentic" in args.extra else []
+            rederive = pool.submit(llm_rederive, cached, step_view(store, n_up), f"{sid} rederive{n_up}",
+                                   workers=args.workers) if "rederive" in args.extra and n_up else None
             reads = [f.result() for f in reads]
 
             def outcome(f, view_n):
@@ -184,6 +202,8 @@ def main() -> None:
 
             directs = [outcome(f, n + 1) for n, f in enumerate(directs)]
             rags = [outcome(f, n + 1) for n, f in enumerate(rags)]
+            agentic = [outcome(f, n + 1) for n, f in enumerate(agentic)]
+            rederive = outcome(rederive, n_up) if rederive else None
         readings, steps = {}, []
         for n in range(1, n_up + 1):
             r, rerr = reads[n - 1]
@@ -199,10 +219,22 @@ def main() -> None:
                           "LLM-direct": step_score(gold, d_actions, focus), "errors": rerr + derr})
             if rags:
                 steps[-1]["LLM-RAG"] = step_score(gold, rags[n - 1][0], focus)
+            if "cascade" in args.extra:
+                c_actions = revise(step_view(store, n), cascade_justifications(graph.justifications), rel, readings)
+                steps[-1]["Cascade"] = step_score(gold, c_actions, focus)
+            if agentic:
+                steps[-1]["LLM-agentic"] = step_score(gold, agentic[n - 1][0], focus)
+                steps[-1]["errors"] += agentic[n - 1][1]
+            if rederive and n == n_up:
+                steps[-1]["LLM-rederive"] = step_score(gold, rederive[0], focus)
+                steps[-1]["errors"] += rederive[1]
+            if sg:
+                s_actions, _ = sg.revise(step_view(store, n), sg_deps, rel, readings, f"{sid} sgverify{n}")
+                steps[-1]["StateGraph-style"] = step_score(gold, s_actions, focus)
             print(f"K={k} step {n}/{len(store['updates'])}: BG {steps[-1]['BeliefGraph']['acc_touched']:.3f} "
                   f"direct {steps[-1]['LLM-direct']['acc_touched']:.3f} (touched)", flush=True)
-        methods = [m for m in ("BeliefGraph", "LLM-direct", "LLM-RAG") if m in steps[-1]]
-        mean = {m: sum(s[m]["acc_touched"] for s in steps) / len(steps) for m in methods}
+        methods = [m for m in METHODS if m in steps[-1]]
+        mean = {m: sum(s[m]["acc_touched"] for s in steps if m in s) / sum(m in s for s in steps) for m in methods}
         return str(k), {
             "memories": len(store["memories"]), "facts": len(store["evidence"]), "updates": len(store["updates"]),
             "graph_unsupported": len(graph.unsupported), "mean_acc_touched": mean,

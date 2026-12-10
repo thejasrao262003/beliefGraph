@@ -60,7 +60,7 @@ Our contributions are:
 \begin{enumerate}
 \item A decomposition of justification induction into small, constrained calls that 7--12B models handle without fine-tuning: rule routing from token probabilities with a joint per-entity assignment, and sampled grounding (Section~\ref{sec:method}). We also describe the variants we tried on the way, including five that did not help (Section~\ref{sec:tried}).
 \item An evaluation with gold revision labels on four datasets: a new long-dossier set and conversions of ProofWriter, STALE and MQuAKE-T. We compare against whole-store prompting, retrieval, Mem0 and Graphiti, across six open models (Section~\ref{sec:results}).
-\item An attribution of the remaining errors to graph building or update reading, made by swapping in gold components over cached calls.
+\item An error analysis made by swapping gold components into cached runs: it attributes the remaining errors to graph building or update reading, and links each type of graph error to the failure it causes, stale memories or over-invalidation (Section~\ref{sec:errors}).
 \end{enumerate}
 
 \begin{figure}[t]
@@ -351,6 +351,31 @@ Fig.~\ref{fig:scale} shows the trade-off on MQuAKE-T. On stores of about 12 memo
 \label{sec:errors}
 
 Because every call is cached, we can swap gold components into a finished run at no cost. With both the gold graph and the gold readings, every dataset scores 1.000, so each remaining error has a single source. On ProofWriter it is graph building: justification-set F1 is 0.658, and the gold graph alone gives 1.000. On STALE it is update reading: gold readings lift the top five models to 0.91--1.00. On the long dossiers it is mostly routing, where v0.8 assigns 94\% of rules correctly.
+
+\begin{table*}[t]
+\caption{Error types of induced justifications, pooled over the six models. For each type: the share of memories whose justification has that error (Mem.), and the share of all stale (St.) and over-invalidation (Ov.) memory-steps caused when that one justification is swapped into the gold graph. ``Expected'' is the direction propagation predicts: S stale, O over-invalidation. Other: AND read as OR and missing premise. Correct justifications: 64.0\% (long), 42.1\% (ProofWriter), 81.4\% (STALE).}
+\label{tab:errtypes}
+\centering
+\footnotesize
+\begin{tabular}{@{}lc ccc ccc ccc@{}}
+\toprule
+& & \multicolumn{3}{c}{Long dossiers} & \multicolumn{3}{c}{ProofWriter} & \multicolumn{3}{c}{STALE v2} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Error type & Expected & Mem.\,\% & St.\,\% & Ov.\,\% & Mem.\,\% & St.\,\% & Ov.\,\% & Mem.\,\% & St.\,\% & Ov.\,\% \\
+\midrule
+No support & S & 2.2 & 12 & 0 & 8.2 & 29 & 0 & 2.0 & 52 & 0 \\
+Wrong rule & S/O & 22.0 & 76 & 56 & 34.0 & 47 & 52 & 4.5 & 24 & 18 \\
+Missing alternative & O & 1.6 & 0 & 9 & 2.0 & 0 & 7 & 0.0 & 0 & 0 \\
+Extra alternative & S & 1.7 & 1 & 0 & 2.4 & 3 & 0 & 2.4 & 16 & 0 \\
+OR read as AND & O & 2.2 & 0 & 22 & 0.1 & 0 & 0 & 0.0 & 0 & 0 \\
+Extra premise & O & 2.2 & 3 & 5 & 5.1 & 1 & 31 & 9.2 & 8 & 76 \\
+Wrong premise & S/O & 3.7 & 6 & 9 & 5.3 & 18 & 10 & 0.5 & 0 & 5 \\
+Other & S & 0.4 & 1 & 0 & 0.7 & 1 & 0 & 0.0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textit{Which graph errors cause which failures.} We compared each induced justification with gold and classified the difference (Table~\ref{tab:errtypes}). Then we swapped that one justification into the gold graph and replayed every update with gold readings. Every error type moves revision in the direction propagation predicts. Dropping support makes a memory survive less: a missing alternative, an OR read as an AND, or an extra premise causes only over-invalidation. A justification with no support at all, or with an alternative the memory does not have, keeps a conclusion alive after its real reasons are gone. Those errors cause only stale memories. Picking the wrong rule is the largest single source of both kinds of error on the long dossiers and ProofWriter, which is why routing received most of our design effort. On STALE, where every plan rests on one statement, the main error is an extra premise: the model adds a second statement that the plan does not need, and the plan is then revised when that statement changes. Between 45\% and 49\% of the wrong justifications, depending on the dataset, change no decision at all, because the premises they get wrong are never updated.
 
 Graph building also sets a floor on model size. On the 45-memory stream, justification-set F1 falls from 0.72 (Qwen3.5-9B) and 0.67 (4B) to 0.30 (Phi-4-mini), 0.21 (2B) and 0.17 (0.8B). The 0.8--4B models pick the right rule among 12 candidates 24--61\% of the time, worse than taking the embedding's top match (62\%). Propagation itself is not the problem: given the gold graph, the 2B model reaches 0.98. Below about 4B parameters, the write path needs help we have not found yet.
 
