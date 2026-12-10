@@ -28,7 +28,7 @@ from beliefbench.schema import Action
 from beliefbench.stream import gold_after, merge, step_view, touched
 from beliefgraph.cache import CachedLLM
 from beliefgraph.core import BeliefGraph, DecomposedBeliefGraph, UpdateReading, revise
-from beliefbench.hidden_rules import add_reasons, hide_rules
+from beliefbench.hidden_rules import add_reasons, corrupt_routes, hide_rules
 from beliefgraph.llm import PROVIDERS, make_llm
 from beliefgraph.prompts import BUILD_VERSION, READ_VERSION
 
@@ -129,6 +129,8 @@ def main() -> None:
                     help="C1: withhold the store's rules; the model induces one per memory (beliefbench.hidden_rules)")
     ap.add_argument("--write-reasons", action="store_true",
                     help="C1b: each memory carries a one-sentence reason noted when it was written (one route)")
+    ap.add_argument("--reason-noise", type=float, default=0.0,
+                    help="--write-reasons: share of notes written from a corrupted item list (drop/add/swap)")
     ap.add_argument("--induce-mode", default="memory", choices=["memory", "store", "both"],
                     help="--hidden-rules: per-memory induction, or whole-store induction with per-memory fallback")
     ap.add_argument("--induce-samples", type=int, default=3, help="--induce-mode store: whole-store samples merged")
@@ -188,7 +190,7 @@ def main() -> None:
                          "embedding-route": {"assignment": "embedding"}}[args.ablate]
     bg = (DecomposedBeliefGraph(cached, workers=max(1, args.workers), **variant) if args.algo == "v0.2"
           else BeliefGraph(cached))
-    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "hidden_rules": args.hidden_rules, "write_reasons": args.write_reasons, "induce_mode": args.induce_mode, "induce_samples": args.induce_samples, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
+    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "hidden_rules": args.hidden_rules, "write_reasons": args.write_reasons, "reason_noise": args.reason_noise, "induce_mode": args.induce_mode, "induce_samples": args.induce_samples, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
                "seed": args.seed, "batch_size": args.batch_size, "sizes": {}}
     def one_store(plan):
         k, store, comps = plan
@@ -200,13 +202,15 @@ def main() -> None:
                 gj_c, _, _ = gold_inputs(c["sv"], c["ev"], c["seed"])
                 fwd = {v: kk for kk, v in c["back"].items()}
                 used.update({fwd[m]: [fwd[p] for p in sets[0]] for m, sets in gj_c.items() if sets})
+            used, noise_log = corrupt_routes(store, used, args.reason_noise, seed=args.seed)
             store, reason_errors = add_reasons(cached, store, used, workers=args.workers)
         if args.hidden_rules:  # C1: the store's rules are withheld; every method sees induced ones
             n_given = len(store.get("policies", []))
             store, ind_errors = hide_rules(cached, store, mode=args.induce_mode, samples=args.induce_samples,
                                            workers=args.workers)
             induced = {"given": n_given, "induced": len(store["policies"]), "errors": ind_errors,
-                       "reason_errors": reason_errors if args.write_reasons else None}
+                       "reason_errors": reason_errors if args.write_reasons else None,
+                       "noisy_notes": noise_log if args.write_reasons else None}
         graph = bg.build(step_view(store, 0), batch_size=args.batch_size)
         n_up = len(store["updates"])
         sg = StateGraphStyle(cached, workers=args.workers) if "stategraph" in args.extra else None

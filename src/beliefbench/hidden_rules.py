@@ -197,3 +197,36 @@ def add_reasons(llm, store: dict, used: dict[str, list[str]], workers: int = 8) 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
         got = list(pool.map(one, store["memories"]))
     return dict(store, memories=[m for m, _ in got]), [e for _, e in got if e]
+
+
+def corrupt_routes(store: dict, used: dict[str, list[str]], rate: float, seed: int = 0) -> tuple[dict, dict]:
+    """Noisy write-time notes: for a ``rate`` share of memories (seeded per memory), the items a
+    note is written from are corrupted in one of three ways: a needed item dropped (only when
+    more than one), an unrelated nearby item added, or a needed item swapped for an unrelated
+    nearby one. Returns (new ``used``, {memory id: corruption})."""
+    import random
+
+    from beliefgraph.retrieve import DenseIndex
+
+    if rate <= 0:
+        return dict(used), {}
+    items = [(e["id"], e["text"]) for e in store["evidence"]] + [(m["id"], m["text"]) for m in store["memories"]]
+    idx = DenseIndex(items)
+    text = dict(items)
+    out, log = dict(used), {}
+    for mid, prem in used.items():
+        rng = random.Random(f"{seed}:{mid}")
+        if not prem or rng.random() >= rate:
+            continue
+        kinds = ["add", "swap"] + (["drop"] if len(prem) > 1 else [])
+        kind = rng.choice(kinds)
+        near = [i for i in idx.rank(text.get(mid, "")) if i != mid and i not in prem]
+        victim = rng.choice(prem)
+        if kind == "drop":
+            out[mid] = [p for p in prem if p != victim]
+        elif near:
+            out[mid] = prem + [near[0]] if kind == "add" else [near[0] if p == victim else p for p in prem]
+        else:
+            continue
+        log[mid] = kind
+    return out, log

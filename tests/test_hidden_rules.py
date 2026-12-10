@@ -86,3 +86,22 @@ def test_both_mode_adds_every_memorys_own_rule():
     new, _ = hide_rules(llm, store(), mode="both", samples=1, workers=1)
     assert [p["text"] for p in new["policies"]] == ["Young people are rough.", "Own rule for Anne is rough.",
                                                    "Own rule for Bob is rough.", "Own rule for Bob is kind."]
+
+
+def test_corrupt_routes_rate_and_kinds():
+    from collections import Counter
+
+    from beliefbench.hidden_rules import corrupt_routes
+
+    st = store()
+    st["memories"] = [{"id": f"m_{i}", "text": f"Person {i} is rough."} for i in range(200)]
+    st["evidence"] = [{"id": f"e_{i}", "text": f"Person {i} is young."} for i in range(200)]
+    used = {f"m_{i}": [f"e_{i}", f"e_{(i + 1) % 200}"] for i in range(200)}
+    new, log = corrupt_routes(st, used, 0.3, seed=0)
+    assert 40 <= len(log) <= 80 and set(Counter(log.values())) == {"add", "drop", "swap"}
+    for m, kind in log.items():
+        a, b = set(used[m]), set(new[m])
+        assert {"drop": len(b) == 1 and b < a, "add": len(b) == 3 and a < b,
+                "swap": len(b) == 2 and len(a & b) == 1}[kind]
+    assert all(new[m] == used[m] for m in used if m not in log)
+    assert corrupt_routes(st, used, 0.3, seed=0) == (new, log)  # reproducible
