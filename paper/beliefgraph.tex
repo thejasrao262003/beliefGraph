@@ -39,7 +39,7 @@
 \maketitle
 
 \begin{abstract}
-An assistant with long-term memory stores facts it observed and conclusions it derived from them. When a fact changes, some conclusions must be withdrawn or recomputed, some should become uncertain, and the rest should stay. Current memory systems update or invalidate the changed fact but do not track what was derived from it. Giving the model the whole store at every update works for small stores and strong models, but it breaks down on 7--12B open models as the store grows. BeliefGraph records, when a memory is written, why it is believed: a small model picks the rule that produced the memory and links the rule's conditions to stored items, giving an OR-of-AND justification. When an update arrives, the model reads only the update and its 12 nearest facts, and a truth-maintenance propagation step with no LLM assigns every memory an action. No call ever sees the whole store. Across six open models of 7--12B parameters and three datasets, BeliefGraph beats whole-store prompting and retrieval in 17 of 18 model--dataset pairs. With Gemma-4-12B it reaches a balanced accuracy of 0.946 on long dossiers, against 0.748 for whole-store prompting, 0.527 for Mem0 and 0.500 for Graphiti. On a 443-memory MQuAKE-T store it scores 0.961 using 1.4k input tokens per update; whole-store prompting uses 59k tokens and scores 0.500, the same as changing nothing. We also report the variants that did not work and where the remaining errors come from.
+An assistant with long-term memory stores facts it observed and conclusions it derived from them. When a fact changes, some conclusions must be withdrawn or recomputed, some should become uncertain, and the rest should stay. Current memory systems update or invalidate the changed fact but do not track what was derived from it. Giving the model the whole store at every update works for small stores and strong models, but it breaks down on 7--12B open models as the store grows. BeliefGraph records, when a memory is written, why it is believed: a small model picks the rule that produced the memory and links the rule's conditions to stored items, giving an OR-of-AND justification. When an update arrives, the model reads only the update and its 12 nearest facts, and a truth-maintenance propagation step with no LLM assigns every memory an action. No call ever sees the whole store. Across six open models of 7--12B parameters and three datasets, BeliefGraph beats whole-store prompting and retrieval in 17 of 18 model--dataset pairs. With Gemma-4-12B it reaches a balanced accuracy of 0.946 on long dossiers, against 0.748 for whole-store prompting, 0.764 for a reimplementation of StateGraph's strict and weak dependency edges, 0.527 for Mem0 and 0.500 for Graphiti. On a 443-memory MQuAKE-T store it scores 0.961 using 1.4k input tokens per update, plus a one-time cost to build the graph; whole-store prompting uses 59k tokens and scores 0.500, the same as changing nothing. We also report the variants that did not work and where the remaining errors come from.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -233,7 +233,7 @@ MQuAKE-T & \cite{zhong2023mquake} & 36 / 1 / 1 & 423 / 140 / 443 & 70 / 96 / 96 
 
 \textit{Models.} The open models are Gemma-4-12B-it (our baseline), Qwen3.5-9B, Granite-4.1-8B, Llama-3.1-8B, Ministral-3-8B and Olmo-3-7B, plus Qwen3.5-4B/2B/0.8B and Phi-4-mini for a size ladder. All are served unmodified with vLLM~\cite{kwon2023vllm} on single NVIDIA H100 or L40S GPUs; none is fine-tuned. Claude Opus 5.5 and Haiku 5.5 appear only in the first study. Every call is cached, so every reported run replays without model access.
 
-\textit{Baselines.} All baselines use the same model, stores, updates and gold. \emph{Whole store}: the model sees every fact, rule and memory plus the updates so far, with the same label definitions, and returns an action per memory. \emph{RAG}~\cite{lewis2020rag}: the same prompt restricted to the 8 items and 4 rules nearest to each update. \emph{Mem0} 1.0.5: facts, memories and rules are stored as existing Mem0 memories; each update arrives as a user message; DELETE maps to withdraw and UPDATE to recompute. \emph{Graphiti} 0.31.2 (FalkorDB Lite backend): everything is ingested as episodes; a memory is withdrawn once any edge extracted from it is invalidated. Mem0 and Graphiti share BeliefGraph's model server and embedder. Two rule-based floors use the gold graph: \emph{direct only} revises the named fact and nothing else; \emph{naive cascade} withdraws every descendant.
+\textit{Baselines.} All baselines use the same model, stores, updates and gold. \emph{Whole store}: the model sees every fact, rule and memory plus the updates so far, with the same label definitions, and returns an action per memory. \emph{RAG}~\cite{lewis2020rag}: the same prompt restricted to the 8 items and 4 rules nearest to each update. \emph{Mem0} 1.0.5: facts, memories and rules are stored as existing Mem0 memories; each update arrives as a user message; DELETE maps to withdraw and UPDATE to recompute. \emph{Graphiti} 0.31.2 (FalkorDB Lite backend): everything is ingested as episodes; a memory is withdrawn once any edge extracted from it is invalidated. Mem0 and Graphiti share BeliefGraph's model server and embedder. Four further baselines test whether structure, retrieval depth or per-memory checking explain the gains. \emph{Agentic RAG}: starting from the 8 nearest items, the model may ask for up to three more rounds of look-ups (4 items each) before answering. \emph{Re-derive}: for each memory, the model sees its 8 nearest items and 4 nearest rules and says whether the memory still follows, the per-memory check of Goswami et al.~\cite{goswami2026rederive}. \emph{StateGraph-style}: our reimplementation of StateGraph's revision rule~\cite{wang2026stategraph} on our stores. The model links each memory to the items it depends on, typing each link strict or weak, with the 4 nearest rules in view; when an update breaks a strict link, the model is asked whether an independent path still supports the memory, and the memory is kept if it does. \emph{Cascade}: BeliefGraph with each memory's alternatives merged into one AND set, which is how a provenance cascade such as PACMI~\cite{wang2026pacmi} treats them. Two rule-based floors use the gold graph: \emph{direct only} revises the named fact and nothing else; \emph{naive cascade} withdraws every descendant.
 
 \section{Results}
 \label{sec:results}
@@ -309,6 +309,37 @@ MQuAKE-T, 443 mem. & \textbf{0.961} & 0.500 & 0.646 & 0.532 & -- \\
 \end{table}
 
 Mem0 and Graphiti were not designed for this task, and Table~\ref{tab:memsys} shows it. Mem0 does notice change: it updates or deletes the fact an update targets for 39--75\% of updates. But on the dossiers, ProofWriter and the large MQuAKE stores, only 1--15\% of updates lead it to touch any stored conclusion. It does better on STALE and the small MQuAKE stores (38--47\%), where a plan rests on a single fact and is often worded like it, so similarity search finds it. Graphiti invalidates contradicted edges but never touches a derived conclusion, and stays at or near 0.5 everywhere. Both systems would need a notion of ``derived from'' to do better. Adding one is the contribution of this paper.
+
+\subsection{Stronger baselines}
+
+\begin{table}[t]
+\caption{Further baselines with Gemma-4-12B. Balanced accuracy. $^*$: BeliefGraph better, paired Wilcoxon test over stores, Holm-corrected over the 18 comparisons, $p<0.05$. Tokens: mean input tokens per update on the long dossiers; for the two graph methods, per-update reading cost plus the one-time graph-building cost spread over the 209 updates.}
+\label{tab:baselines}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccr@{}}
+\toprule
+Method & Long & PW & STALE & Tokens \\
+\midrule
+BeliefGraph v0.8 & \textbf{0.946} & 0.847 & \textbf{0.892} & 1.4k + 13.7k \\
+Whole store & 0.748$^*$ & 0.620$^*$ & 0.756$^*$ & 3.1k \\
+RAG & 0.727$^*$ & 0.636$^*$ & 0.750$^*$ & 1.9k \\
+Agentic RAG & 0.726$^*$ & 0.567$^*$ & 0.735$^*$ & 2.6k \\
+Re-derive & 0.739$^*$ & 0.714 & 0.820$^*$ & 3.3k \\
+StateGraph-style & 0.764$^*$ & 0.629$^*$ & \textbf{0.892} & 0.9k + 3.2k \\
+Cascade (PACMI-style) & 0.809$^*$ & \textbf{0.852} & \textbf{0.892} & 1.4k + 13.7k \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:baselines} asks whether a more careful prompt-based method closes the gap. It does not. Letting the model look things up for three more rounds scores no better than plain retrieval, and on ProofWriter it scores worse (0.567). Checking each memory on its own does best among the prompt-based methods (0.714 on ProofWriter, 0.820 on STALE), but it still trails BeliefGraph by 7--21 points, and on ProofWriter the difference is not significant after correction ($p_{\mathrm{Holm}}=0.26$, 18 usable stores). It also costs one call per memory per update, so its price grows with the store.
+
+The StateGraph-style baseline is the closest to our method, and its result needs two remarks. First, our first version showed the model no rules when it linked memories; it then linked only 6\% of ProofWriter memories to the facts they rest on and scored 0.504. Giving it the same 4 nearest rules that BeliefGraph sees raised that to 55\% and the score to 0.629, and the table reports this fairer version. Second, it ties BeliefGraph on STALE exactly, store for store. Every STALE plan rests on a single fact, so both methods reduce to the same check of that fact, and both use the same reading of each update. The gap opens where a memory rests on several facts or on alternative routes: on the long dossiers StateGraph-style trails by 18 points. Pairwise strict and weak links cannot say which facts must hold together and which can stand in for each other, and asking the model to verify a surviving path one memory at a time brings back the long-context judgement the graph was meant to avoid.
+
+Cascade, the PACMI-style collapse of alternatives, ties BeliefGraph on ProofWriter and STALE and loses 14 points on the dossiers, the only dataset whose updates often remove one support while another survives.
+
+The token column shows the price. Reading an update costs BeliefGraph fewer tokens than any prompt-based method, because each call sees one update and a few candidates. Building the graph is the expensive part: spread over the 209 updates of a long dossier it adds about 13.7k tokens per update, four times the whole-store prompt. Most of that comes from routing every memory over 12 rules in two option orders and grounding it three times; the ablations below show that one order and one sample lose almost nothing and halve the building cost. The graph is built once per memory and reused for every later update, so the more updates a store receives per memory, the smaller the building share.
 
 \subsection{What each part contributes}
 
