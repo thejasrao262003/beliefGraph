@@ -1,0 +1,12 @@
+{
+ "note": "dossier000 ground.m_004422~s2",
+ "model": "gemma-4-12b-it",
+ "response": "```json\n{\"groups\": [{\"all_of\": [{\"condition\": \"the user expresses a specific current focus, recurring activity, or environmental condition\", \"item\": \"e_0068e5\"}, {\"condition\": \"provide a structured plan, routine, or recommendation that helps them optimize, manage, or progress in that specific area\", \"item\": \"m_00f8b9\"}]}]}\n```\n\nWait, the instructions state: \"For every condition, pick the ONE candidate item (a fact or another stored memory) that satisfies it... A condition that refers to another conclusion ('an approved supplier that ...') is satisfied by the candidate MEMORY that states that conclusion.\"\n\nLooking at the memory: \"Planned for the user, because the user has been really focused on studying astrophysics lately: recommend a structured two-week study plan...\"\nThis memory is the *result* of the policy. I need to find the items that the memory *rests on*.\n\nThe memory rests on:\n1. The user's focus (condition: \"user expresses a specific current focus\"): `e_0068e5` (\"The user said: 'Lately, I've been really focused on studying astrophysics.'\")\n2. The provision of a structured plan (condition: \"provide a structured plan...\"): The memory itself is the conclusion, but the policy requires the *input* to the logic. The logic is: If [Focus], then [Plan].\n\nThe memory is built on `e_0068e5`.\n\nLet's re-evaluate the policy requirements for the memory:\n- \"user expresses a specific current focus\": `e_0068e5`\n- \"provide a structured plan...\": The memory itself is the outcome.\n\nTherefore, the memory rests on `e_0068e5`.\n\n```json\n{\"groups\": [{\"all_of\": [{\"condition\": \"the user expresses a specific current focus, recurring activity, or environmental condition\", \"item\": \"e_0068e5\"}]}]}\n```",
+ "usage": {
+  "note": "dossier000 ground.m_004422~s2",
+  "model": "gemma-4-12b-it",
+  "input_tokens": 1385,
+  "output_tokens": 437,
+  "seconds": 48.36
+ }
+}

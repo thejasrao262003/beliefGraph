@@ -372,6 +372,32 @@ No alternatives (cascade) & 0.809 & 0.664 & 0.852 & 0.755 & 0.892 & 0.834 \\
 
 Table~\ref{tab:ablation} removes one part at a time, replaying every unchanged call from the cache. Routing matters most. Replacing the model's rule choice with the embedding's nearest rule costs 10 points on the long dossiers and 14 on ProofWriter, and dropping the joint per-entity assignment costs 7 points on the dossiers, where many memories look alike (paired 95\% CI $[-0.108, -0.037]$). Collapsing each memory's alternatives into one AND set, which is what a provenance cascade does, costs 14 points on the dossiers: over-invalidation rises from 0.03 to 0.31. ProofWriter and STALE do not show it, because their updates rarely remove one support while another survives. Source reliability does not change which memories are revised, so balanced accuracy cannot see it, but without it memories that should become uncertain are withdrawn or recomputed instead: exact-action accuracy falls by 5 points on the dossiers, 16 on ProofWriter and 15 on MQuAKE-T, where a fifth of the edits come from unverified sources. Two parts did not earn their cost. A second option order and three grounding samples instead of one change no score by more than 2.5 points in either direction, and dropping them would cut graph-building calls by about half.
 
+\subsection{When the rules are not given}
+\label{sec:hidden}
+
+\begin{table*}[t]
+\caption{Gemma-4-12B with the store's rules withheld. Balanced accuracy. Every method sees the same rules and notes in each row. $^*$: BeliefGraph better than both baselines, paired Wilcoxon test over stores, Holm-corrected over the six comparisons of each row (first row: as in Table~\ref{tab:ladder}), $p<0.05$.}
+\label{tab:hidden}
+\centering
+\footnotesize
+\begin{tabular}{@{}lccc@{\hspace{14pt}}ccc@{\hspace{14pt}}ccc@{}}
+\toprule
+& \multicolumn{3}{c}{Long dossiers} & \multicolumn{3}{c}{ProofWriter} & \multicolumn{3}{c}{STALE v2} \\
+\cmidrule(r{14pt}){2-4}\cmidrule(r{14pt}){5-7}\cmidrule{8-10}
+Rules available & BG & Whole & RAG & BG & Whole & RAG & BG & Whole & RAG \\
+\midrule
+Given (main results) & \textbf{0.946}$^*$ & 0.748 & 0.727 & \textbf{0.847} & 0.620 & 0.636 & \textbf{0.892}$^*$ & 0.756 & 0.750 \\
+Induced per memory & 0.665 & \textbf{0.703} & 0.664 & \textbf{0.588} & 0.504 & 0.489 & \textbf{0.850}$^*$ & 0.775 & 0.705 \\
+Induced from the whole store & 0.701 & \textbf{0.711} & 0.667 & \textbf{0.669}$^*$ & 0.518 & 0.531 & \textbf{0.892}$^*$ & 0.745 & 0.727 \\
+\quad + reasons noted at write time & \textbf{0.852}$^*$ & 0.810 & 0.735 & \textbf{0.979}$^*$ & 0.876 & 0.829 & \textbf{0.892}$^*$ & 0.745 & 0.730 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Every store so far came with the rules its memories were derived by. A deployed assistant may not have them written down, so we withheld them and let the model write its own (Table~\ref{tab:hidden}); gold labels are unchanged, and every method sees the same induced rules. Writing a rule for each memory from its 8 nearest items works on STALE (0.850), whose rules are generic, but drops BeliefGraph to the baselines' level on the long dossiers (0.665) and ProofWriter (0.588). The rules route well (97\% of long-dossier memories take the rule written for them) but name the wrong conditions: only 141 of 579 long-dossier justifications and 11 of 266 ProofWriter justifications are correct, against 505 and 161 with the given rules. Two mistakes dominate. Half the memories rest on other memories (47\% on the dossiers, 65\% on ProofWriter), and the model writes rules that skip straight to the facts underneath; and it merges several rules into one. Inducing from the whole store, with instructions to keep chains and to give each conclusion its own rule (three samples, merged), recovers STALE fully and lifts ProofWriter to 0.669, now significantly above both baselines, but leaves the dossiers at 0.701. There the information is not in the store: each company has many facts, all true, and the dossier's business rules link them arbitrarily, so no case shows which facts a conclusion needed. No method can recover that, and the whole-store baseline does no better.
+
+An assistant that writes a memory does know why it wrote it, so we also tested the setting where each memory carries a one-sentence reason noted when it was written (``Because \dots''), with the rules still hidden. The note names only the route that was used, never the alternatives, and the model writes it from the facts and memories that route rests on. Rules are induced from the noted memories, and each memory also gets a rule written from its own note. BeliefGraph then reaches 0.852 on the dossiers, 0.979 on ProofWriter and 0.892 on STALE, and beats both baselines on every dataset, which see the same notes and rules (Table~\ref{tab:hidden}). On ProofWriter it scores higher than with the given rules, because the note names the exact premises and routing among 12 rules is no longer needed. On the dossiers it stays 9 points below the given-rule result: the note records one route, so a memory with two routes loses one of them. BeliefGraph's advantage therefore does not need a hand-written rule base, but it does need the memory's reason, either as a rule or as a note made when the memory was written.
+
 \subsection{Cost and scale}
 
 \begin{figure}[t]
