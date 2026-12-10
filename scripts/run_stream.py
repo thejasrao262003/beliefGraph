@@ -25,7 +25,7 @@ from beliefbench.llm_baselines import DIRECT_STORE_VERSION, llm_direct_store, ll
 from beliefbench.schema import Action
 from beliefbench.stream import gold_after, merge, step_view, touched
 from beliefgraph.cache import CachedLLM
-from beliefgraph.core import BeliefGraph, DecomposedBeliefGraph, revise
+from beliefgraph.core import BeliefGraph, DecomposedBeliefGraph, UpdateReading, revise
 from beliefgraph.llm import PROVIDERS, make_llm
 from beliefgraph.prompts import BUILD_VERSION, READ_VERSION
 
@@ -103,6 +103,10 @@ def main() -> None:
     ap.add_argument("--read-implicit", action="store_true", help="reader v3: implicit updates, 12 candidate facts")
     ap.add_argument("--variant", default="v0.4", choices=["v0.4", "v0.6", "v0.7", "v0.8"],
                     help="v0.2 builder settings: v0.4 (sample-vote-adjudicate) or v0.6 (+ one policy per entity)")
+    ap.add_argument("--ablate", default="none",
+                    choices=["none", "greedy", "one-order", "one-sample", "embedding-route", "no-reliability"],
+                    help="v0.8 ablations: greedy rule pick instead of the joint assignment; one option order; one "
+                         "grounding sample; rules by embedding rank with no routing call; source reliability ignored")
     ap.add_argument("--per-scenario", action="store_true",
                     help="each scenario is its own store (long dossiers); results are pooled over scenarios")
     ap.add_argument("--dry-run", action="store_true")
@@ -145,9 +149,12 @@ def main() -> None:
                "v0.7": {"rule_parse": True},  # v0.7: THEN-clause routing candidates
                "v0.8": {"route_mode": "assign"}}[args.variant]  # v0.8: logprob routing + joint assignment
     variant = variant | ({"read_implicit": True} if args.read_implicit else {})
+    variant = variant | {"none": {}, "no-reliability": {}, "greedy": {"assignment": "greedy"},
+                         "one-order": {"route_orders": 1}, "one-sample": {"samples": 1},
+                         "embedding-route": {"assignment": "embedding"}}[args.ablate]
     bg = (DecomposedBeliefGraph(cached, workers=max(1, args.workers), **variant) if args.algo == "v0.2"
           else BeliefGraph(cached))
-    results = {"algo": args.algo, "variant": args.variant, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
+    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
                "seed": args.seed, "batch_size": args.batch_size, "sizes": {}}
     def one_store(plan):
         k, store, comps = plan
@@ -180,8 +187,11 @@ def main() -> None:
         readings, steps = {}, []
         for n in range(1, n_up + 1):
             r, rerr = reads[n - 1]
+            if args.ablate == "no-reliability":  # every source counts as equally reliable
+                r = {u: UpdateReading(x.target, x.relation, "high") for u, x in r.items()}
             readings.update(r)
-            p_actions = revise(step_view(store, n), graph.justifications, graph.reliability, readings)
+            rel = {f: "high" for f in graph.reliability} if args.ablate == "no-reliability" else graph.reliability
+            p_actions = revise(step_view(store, n), graph.justifications, rel, readings)
             d_actions, derr = directs[n - 1]
             gold = gold_after(store, comps, n)
             focus = touched(store, comps, n)

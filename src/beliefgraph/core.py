@@ -44,6 +44,7 @@ class Graph:
     errors: list[str] = field(default_factory=list)
     unsupported: list[str] = field(default_factory=list)  # memories still without any justification
     confidence: dict[str, float] = field(default_factory=dict)  # memory id -> share of routing votes (v0.4)
+    policy: dict[str, str | None] = field(default_factory=dict)  # memory id -> the rule it was grounded on
 
 
 @dataclass
@@ -365,8 +366,15 @@ class DecomposedBeliefGraph(BeliefGraph):
                  outcome_batch: int = 20, samples: int = 3, resolve_conflicts: bool = False, conflict_rounds: int = 2,
                  adjudicate: bool = True, route_mode: str = "choose", k_verify: int = 5,
                  entity_ground: bool = False, k_ground: int = 8, conflict_mode: str = "overlap",
-                 rule_parse: bool = False, read_implicit: bool = True):
+                 rule_parse: bool = False, read_implicit: bool = True, assignment: str = "joint",
+                 route_orders: int = 2):
         super().__init__(llm)
+        # ablations of v0.8 routing: "greedy" takes each memory's most likely rule on its own;
+        # "embedding" takes the rules in embedding order with no model call; one option order
+        # instead of the original and the reversed one
+        if assignment not in ("joint", "greedy", "embedding"):
+            raise ValueError(f"assignment must be 'joint', 'greedy' or 'embedding', not {assignment!r}")
+        self.assignment, self.route_orders = assignment, route_orders
         self.samples, self.resolve_conflicts, self.conflict_rounds = samples, resolve_conflicts, conflict_rounds
         self.adjudicate = adjudicate
         if route_mode not in ("choose", "verify", "score", "assign"):
@@ -717,8 +725,11 @@ class DecomposedBeliefGraph(BeliefGraph):
                 text = mems[mid]["text"]
                 near = [f for f in iidx.rank(text, exclude={mid}) if f in facts][:5]
                 cands = rank_policies(text)[: min(self.k_policies, len(letters))]
+                if self.assignment == "embedding":
+                    w = {p: 1 / (r + 1) for r, p in enumerate(cands)}
+                    return mid, {p: v / sum(w.values()) for p, v in w.items()}
                 tot = {p: 0.0 for p in cands}
-                for o, order in enumerate((cands, cands[::-1])):
+                for o, order in enumerate((cands, cands[::-1])[: self.route_orders]):
                     msg = json.dumps({"memory": text, "facts_about_it": [facts[f]["text"] for f in near],
                                       "policies": {letters[k]: pols[p]["text"] for k, p in enumerate(order)}}, indent=1)
                     try:
@@ -732,7 +743,8 @@ class DecomposedBeliefGraph(BeliefGraph):
                 return mid, {p: v / z for p, v in tot.items()} if z else {p: 1 / len(cands) for p in cands}
 
             dists = dict(self._map(dist, todo))
-            assigned = _assign_by_entity(dists, {m: mems[m]["text"] for m in todo})
+            assigned = (_assign_by_entity(dists, {m: mems[m]["text"] for m in todo}) if self.assignment == "joint"
+                        else {m: max(d, key=d.get) for m, d in dists.items() if d})
 
             def finish(mid):
                 order = [assigned[mid]] + [p for p in sorted(dists[mid], key=lambda p: -dists[mid][p]) if p != assigned[mid]]
@@ -780,7 +792,7 @@ class DecomposedBeliefGraph(BeliefGraph):
         errors = [f"{mid}: {e}" for mid, r in out.items() for e in r["errs"]] + conflict_errs + rerr + oerr
         break_cycles(justs, errors)
         return Graph(justs, rel, errors, sorted(m for m, sets in justs.items() if not sets),
-                     {m: r["share"] for m, r in out.items()})
+                     {m: r["share"] for m, r in out.items()}, {m: r["policy"] for m, r in out.items()})
 
     @staticmethod
     def _entity_conflicts(out: dict, mems: dict, pidx) -> tuple[list[str], dict[str, set[str]]]:

@@ -1,13 +1,17 @@
 """Quantization study table: balanced accuracy per configuration on the same dossiers, restricted
 to the dossiers every listed run has finished (BF16 baseline: data/beliefgraph/long-v08-gemma-4-12b-it).
 
-    uv run python scripts/quant_table.py quant-sub-gemma-4-12b-it-fp8-dynamic ...
+    uv run python scripts/quant_table.py quant-sub-gemma-4-12b-it-fp8-dynamic ... [--exclude d008 ...]
+
+``--exclude`` drops dossiers, e.g. the four whose update stream was misdated before the
+stream-date fix in beliefbench.stream.merge (d008 d015 d021 d034); every other dossier's
+stream is unchanged by that fix, so its results stand.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 METHODS = ("BeliefGraph", "LLM-direct", "LLM-RAG")
@@ -18,9 +22,13 @@ def load(run: str) -> dict:
 
 
 def main() -> None:
-    runs = ["long-v08-gemma-4-12b-it", *sys.argv[1:]]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("runs", nargs="*")
+    ap.add_argument("--exclude", nargs="*", default=[])
+    args = ap.parse_args()
+    runs = ["long-v08-gemma-4-12b-it", *args.runs]
     data = {r: load(r) for r in runs}
-    keys = sorted(set.intersection(*(set(d) for d in data.values())))
+    keys = sorted(set.intersection(*(set(d) for d in data.values())) - set(args.exclude))
     print(f"{len(keys)} dossiers in common | balanced accuracy (stale / over-invalidation)")
     print(f"{'configuration':45s} " + " ".join(f"{m:>22s}" for m in METHODS))
     for r in runs:

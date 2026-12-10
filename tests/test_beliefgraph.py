@@ -302,6 +302,18 @@ def test_merged_store_gold_matches_each_scenario_and_oracle_at_every_step():
     assert step_view(store, 2, only_last=True)["updates"] == store["updates"][1:2]
 
 
+def test_merged_stream_starts_after_late_evidence():
+    import copy
+
+    from beliefbench.stream import merge
+
+    sv, ev, seed = copy.deepcopy(_pool()[0])
+    assert merge([(sv, ev, seed)], seed=0)[0]["updates"][0]["observed"] == "2026-03-01"
+    sv["evidence"][0]["observed"] = "2026-03-10"  # a fact newer than the default stream start
+    store, _ = merge([(sv, ev, seed)], seed=0)
+    assert min(u["observed"] for u in store["updates"]) == "2026-03-11"
+
+
 def test_stream_step_score():
     import importlib.util
 

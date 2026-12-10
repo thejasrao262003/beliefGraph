@@ -50,7 +50,11 @@ def merge(items: list[tuple[dict, dict, int]], seed: int = 0) -> tuple[dict, lis
     for sec in ("evidence", "memories", "policies"):
         rng.shuffle(store[sec])
     store["evidence"].sort(key=lambda e: e["observed"])
-    start = dt.date(2026, 3, 1)  # every update arrives after all evidence, one day apart
+    # every update arrives after all evidence, one day apart. An update dated before the fact it
+    # targets is ignored by the labeller as outdated, so the stream must start after the latest
+    # fact (2026-03-01 at the earliest, which keeps earlier stores' dates as they were)
+    last = max((dt.date.fromisoformat(e["observed"]) for e in store["evidence"]), default=dt.date(2026, 1, 1))
+    start = max(dt.date(2026, 3, 1), last + dt.timedelta(days=1))
     while any(queues):
         q = rng.choice([q for q in queues if q])
         u = q.pop(0)
