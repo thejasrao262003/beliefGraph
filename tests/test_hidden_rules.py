@@ -58,3 +58,31 @@ def test_store_mode_merges_samples_and_falls_back_per_memory():
     assert [p["text"] for p in new["policies"]] == ["Young people are rough.", "Big people are rough.",
                                                    "Big people are kind."]
     assert sorted(notes) == ["s0 induce-store", "s0 induce-store~s1", "s0 induce.m_c"]  # only m_c uncovered
+
+
+def test_write_reasons_append_one_route_and_skip_unsupported():
+    from beliefbench.hidden_rules import add_reasons
+
+    seen = {}
+
+    def llm(system, message, note=""):
+        seen[note] = json.loads(message)
+        return json.dumps({"reason": "Because Anne is young."})
+
+    new, errors = add_reasons(llm, store(), {"m_a": ["e_1"], "m_b": []}, workers=1)
+    texts = {m["id"]: m["text"] for m in new["memories"]}
+    assert texts["m_a"] == "Anne is rough. (Noted when written: Because Anne is young.)"
+    assert texts["m_b"] == "Bob is rough." and texts["m_c"] == "Bob is kind."
+    assert list(seen) == ["s0 reason.m_a"] and seen["s0 reason.m_a"]["items"] == ["Anne is young."]
+    assert errors == [] and new["evidence"] == store()["evidence"]
+
+
+def test_both_mode_adds_every_memorys_own_rule():
+    def llm(system, message, note=""):
+        if "induce-store" in note:
+            return json.dumps({"rules": [{"rule": "Young people are rough.", "explains": ["m_a", "m_b", "m_c"]}]})
+        return json.dumps({"rule": f"Own rule for {json.loads(message)['memory']}"})
+
+    new, _ = hide_rules(llm, store(), mode="both", samples=1, workers=1)
+    assert [p["text"] for p in new["policies"]] == ["Young people are rough.", "Own rule for Anne is rough.",
+                                                   "Own rule for Bob is rough.", "Own rule for Bob is kind."]

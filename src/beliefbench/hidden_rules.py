@@ -137,12 +137,13 @@ def hide_rules(llm, store: dict, mode: str = "memory", samples: int = 3, **kw) -
 
     mode "memory": one rule per memory from its nearest items (induce_rules).
     mode "store": rules from whole-store calls (``samples`` of them, merged); a memory that no
-    store rule claims to explain also gets its per-memory rule."""
+    store rule claims to explain also gets its per-memory rule.
+    mode "both": the store rules plus every memory's own rule, so each memory has a candidate."""
     if mode == "memory":
         policies, errors = induce_rules(llm, store, **kw)
         return dict(store, policies=policies), errors
     rules, errors = induce_store_rules(llm, store, samples=samples)
-    covered = {m for _, ex in rules for m in ex}
+    covered = {m for _, ex in rules for m in ex} if mode == "store" else set()
     rest = [m for m in store["memories"] if m["id"] not in covered]
     policies, seen = [], set()
     for i, (rule, _) in enumerate(rules):
@@ -157,3 +158,42 @@ def hide_rules(llm, store: dict, mode: str = "memory", samples: int = 3, **kw) -
                 seen.add(_norm(p["text"]))
                 policies.append(p)
     return dict(store, policies=policies), errors
+
+
+# ------------------------------------------------- write-time reasons (rules still hidden)
+
+REASON_VERSION = "write-reason-v1"
+
+REASON_PROMPT = """\
+You are an assistant with a long-term memory. You have just written the MEMORY below, having \
+concluded it from the ITEMS listed (facts you were told or earlier memories). Write the short \
+note you would store with the memory to record why you concluded it: one sentence starting with \
+"Because" that says what each item states, in your own words.
+
+OUTPUT: a single JSON object, no prose: {"reason": "<one sentence>"}
+"""
+
+
+def add_reasons(llm, store: dict, used: dict[str, list[str]], workers: int = 8) -> tuple[dict, list[str]]:
+    """``store`` with a write-time reason appended to each memory's text. ``used`` maps a memory
+    to the items it was concluded from: one route only, as the agent that wrote it would know it
+    (other routes to the same memory are not noted). Memories without one are left as they are."""
+    text = {x["id"]: x["text"] for x in store["evidence"] + store["memories"]}
+    sid = store["scenario"]
+
+    def one(m: dict) -> tuple[dict, str | None]:
+        items = used.get(m["id"])
+        if not items:
+            return m, None
+        msg = json.dumps({"memory": m["text"], "items": [text[i] for i in items if i in text]}, indent=1)
+        try:
+            reason = _load_json(llm(REASON_PROMPT, msg, f"{sid} reason.{m['id']}")).get("reason")
+        except Exception as e:  # noqa: BLE001
+            return m, f"{m['id']}: reason failed ({str(e)[:80]})"
+        if not isinstance(reason, str) or not reason.strip():
+            return m, f"{m['id']}: no reason returned"
+        return dict(m, text=f"{m['text']} (Noted when written: {reason.strip()})"), None
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        got = list(pool.map(one, store["memories"]))
+    return dict(store, memories=[m for m, _ in got]), [e for _, e in got if e]

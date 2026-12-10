@@ -1,0 +1,12 @@
+{
+ "note": "dossier029 rag2",
+ "model": "gemma-4-12b-it",
+ "response": "```json\n{\n  \"changes\": {\n    \"m_0007cf\": \"uncertain\",\n    \"m_00a9f4\": \"uncertain\",\n    \"m_00c901\": \"keep\",\n    \"m_009d37\": \"keep\"\n  }\n}\n```\n\nWait, re-evaluating the logic for `m_00c901` and `m_009d37` based on the provided data:\n\n- `m_00c901` (\"meets institutional supervisory compliance standards\") relies on \"completes annual compliance training for at least 95% of staff\" (Fact `e_00e827`). This fact remains valid.\n- `m_009d37` (\"meets complete governance standards\") is not explicitly mapped by a policy, but is supported by the general context of the clean record. \n- `m_0007cf` and `m_00a9f4` rely on the \"clean third-party risk review\" (Fact `e_000c9b`). The update `u_000afc` comes from \"Anonymous industry gossip\" which is less reliable than the \"Internal compliance staff summary note\". Therefore, they become \"uncertain\".\n- The memory regarding the number of officers (implied in \"approved for corporate line of credit\") would be recomputed, but no such memory exists in the list. \n\nActually, looking at `m_00c901` again: It is supported by `e_00e827`.\nLooking at `m_00a9f4`: It is supported by `e_000c9b`. The update `u_000afc` makes `e_000c9b` uncertain.\n\nCorrected JSON:\n```json\n{\n \"changes\": {\n  \"m_0007cf\": \"uncertain\",\n  \"m_00a9f4\": \"uncertain\"\n }\n}\n```",
+ "usage": {
+  "note": "dossier029 rag2",
+  "model": "gemma-4-12b-it",
+  "input_tokens": 1381,
+  "output_tokens": 458,
+  "seconds": 35.19
+ }
+}

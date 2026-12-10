@@ -77,7 +77,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--hidden-rules", action="store_true",
                     help="C1 runs: replay rule induction too; rules have no gold identity, so no 'wrong rule' type")
-    ap.add_argument("--induce-mode", default="memory", choices=["memory", "store"])
+    ap.add_argument("--induce-mode", default="memory", choices=["memory", "store", "both"])
     ap.add_argument("--induce-samples", type=int, default=3)
     args = ap.parse_args()
 
