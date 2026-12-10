@@ -77,6 +77,8 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--hidden-rules", action="store_true",
                     help="C1 runs: replay rule induction too; rules have no gold identity, so no 'wrong rule' type")
+    ap.add_argument("--induce-mode", default="memory", choices=["memory", "store"])
+    ap.add_argument("--induce-samples", type=int, default=3)
     args = ap.parse_args()
 
     class Replay:  # cache only: any call that was not made in the run fails loudly
@@ -110,7 +112,7 @@ def main() -> None:
             if args.hidden_rules:
                 from beliefbench.hidden_rules import hide_rules
 
-                store, _ = hide_rules(cached, store, workers=8)
+                store, _ = hide_rules(cached, store, mode=args.induce_mode, samples=args.induce_samples, workers=8)
             g = bg.build(step_view(store, 0))
         except RuntimeError as e:
             failed.append(f"{store['scenario']}: {e}")

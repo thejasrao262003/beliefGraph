@@ -41,3 +41,20 @@ def test_no_rule_answers_are_failures():
 
     new, errors = hide_rules(llm, store(), workers=1)
     assert new["policies"] == [] and len(errors) == 3
+
+
+def test_store_mode_merges_samples_and_falls_back_per_memory():
+    notes = []
+
+    def llm(system, message, note=""):
+        notes.append(note)
+        if "induce-store" in note:
+            return json.dumps({"rules": [{"rule": "Young people are rough.", "explains": ["m_a", "m_zz"]},
+                                         {"rule": "Big people are rough.", "explains": ["m_b"]}]})
+        return json.dumps({"rule": "Big people are kind."})
+
+    new, errors = hide_rules(llm, store(), mode="store", samples=2, workers=1)
+    assert errors == []
+    assert [p["text"] for p in new["policies"]] == ["Young people are rough.", "Big people are rough.",
+                                                   "Big people are kind."]
+    assert sorted(notes) == ["s0 induce-store", "s0 induce-store~s1", "s0 induce.m_c"]  # only m_c uncovered

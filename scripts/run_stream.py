@@ -76,7 +76,7 @@ def usage_of(raw_dir: Path, store_id: str) -> dict:
     out = {m: Counter() for m in ("BeliefGraph-build", "BeliefGraph-read", "LLM-direct", "LLM-RAG")}
     prefixes = (("direct", "LLM-direct"), ("rag", "LLM-RAG"), ("agentic", "LLM-agentic"),
                 ("rederive", "LLM-rederive"), ("sg", "StateGraph-style"), ("read", "BeliefGraph-read"),
-                ("induce", "Rule-induction"))
+                ("induce", "Rule-induction"))  # also induce-store
     for f in raw_dir.glob(f"{store_id}.*.json"):
         rec = json.loads(f.read_text())
         stage = rec["note"].split(" ", 1)[1]
@@ -127,6 +127,9 @@ def main() -> None:
                          "grounding sample; rules by embedding rank with no routing call; source reliability ignored")
     ap.add_argument("--hidden-rules", action="store_true",
                     help="C1: withhold the store's rules; the model induces one per memory (beliefbench.hidden_rules)")
+    ap.add_argument("--induce-mode", default="memory", choices=["memory", "store"],
+                    help="--hidden-rules: per-memory induction, or whole-store induction with per-memory fallback")
+    ap.add_argument("--induce-samples", type=int, default=3, help="--induce-mode store: whole-store samples merged")
     ap.add_argument("--per-scenario", action="store_true",
                     help="each scenario is its own store (long dossiers); results are pooled over scenarios")
     ap.add_argument("--dry-run", action="store_true")
@@ -183,7 +186,7 @@ def main() -> None:
                          "embedding-route": {"assignment": "embedding"}}[args.ablate]
     bg = (DecomposedBeliefGraph(cached, workers=max(1, args.workers), **variant) if args.algo == "v0.2"
           else BeliefGraph(cached))
-    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "hidden_rules": args.hidden_rules, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
+    results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "hidden_rules": args.hidden_rules, "induce_mode": args.induce_mode, "induce_samples": args.induce_samples, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
                "seed": args.seed, "batch_size": args.batch_size, "sizes": {}}
     def one_store(plan):
         k, store, comps = plan
@@ -191,7 +194,8 @@ def main() -> None:
         induced = None
         if args.hidden_rules:  # C1: the store's rules are withheld; every method sees induced ones
             n_given = len(store.get("policies", []))
-            store, ind_errors = hide_rules(cached, store, workers=args.workers)
+            store, ind_errors = hide_rules(cached, store, mode=args.induce_mode, samples=args.induce_samples,
+                                           workers=args.workers)
             induced = {"given": n_given, "induced": len(store["policies"]), "errors": ind_errors}
         graph = bg.build(step_view(store, 0), batch_size=args.batch_size)
         n_up = len(store["updates"])

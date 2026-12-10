@@ -43,9 +43,10 @@ def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
-def induce_rules(llm, store: dict, k_facts: int = 8, workers: int = 8) -> tuple[list[dict], list[str]]:
-    """Rules for ``store`` written by the model, one per memory, exact duplicates merged.
-    Returns (policies, errors); a memory whose call fails contributes no rule."""
+def induce_rules(llm, store: dict, k_facts: int = 8, workers: int = 8,
+                 only: set[str] | None = None) -> tuple[list[dict], list[str]]:
+    """Rules for ``store`` written by the model, one per memory (or per memory in ``only``),
+    exact duplicates merged. Returns (policies, errors); a failed call contributes no rule."""
     from beliefgraph.retrieve import DenseIndex
 
     items = [(e["id"], e["text"]) for e in store["evidence"]] + [(m["id"], m["text"]) for m in store["memories"]]
@@ -65,7 +66,7 @@ def induce_rules(llm, store: dict, k_facts: int = 8, workers: int = 8) -> tuple[
         return m["id"], rule.strip(), None
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
-        got = list(pool.map(one, store["memories"]))
+        got = list(pool.map(one, [m for m in store["memories"] if only is None or m["id"] in only]))
     policies, seen, errors = [], set(), []
     for mid, rule, err in got:
         if err:
@@ -79,7 +80,80 @@ def induce_rules(llm, store: dict, k_facts: int = 8, workers: int = 8) -> tuple[
     return policies, errors
 
 
-def hide_rules(llm, store: dict, **kw) -> tuple[dict, list[str]]:
-    """``store`` with its rules replaced by induced ones."""
-    policies, errors = induce_rules(llm, store, **kw)
+STORE_INDUCE_VERSION = "induce-store-v2"  # v2: chains kept, one conclusion per rule, OR only when shown
+
+STORE_INDUCE_PROMPT = """\
+You maintain an assistant's long-term memory. Each MEMORY below was derived from the FACTS or \
+from OTHER MEMORIES by a general rule, but the rules were never written down. Recover the rules.
+
+1. Rules chain. Many memories rest on other memories, not directly on facts. When a condition of \
+a memory is itself stated by another memory, use that statement as the condition; never skip \
+past it to the facts underneath.
+2. One conclusion per rule. Never put two conclusions in one rule; memories with different \
+conclusions get different rules.
+3. Only necessary conditions. Work by comparing cases: a condition belongs in a rule when the \
+memories it produced all satisfy it and similar cases without such a memory do not. Keep \
+thresholds and specific values when the rule depends on them (for example "at least \
+$10,000,000" or "for more than five years").
+4. Alternatives. Join sets of conditions with OR only when the store shows the same conclusion \
+reached through different conditions.
+5. Write each rule in general terms, so it applies to every case of the same kind; one rule may \
+explain several memories. Every memory should be explained by a rule; list the ids of the \
+memories each rule explains.
+
+OUTPUT: a single JSON object, no prose:
+{"rules": [{"rule": "<one sentence>", "explains": ["<memory id>", ...]}, ...]}
+"""
+
+
+def induce_store_rules(llm, store: dict, samples: int = 3) -> tuple[list[tuple[str, list[str]]], list[str]]:
+    """[(rule, memory ids it explains)] from ``samples`` whole-store calls."""
+    sid = store["scenario"]
+    msg = json.dumps({"facts": [{"id": e["id"], "text": e["text"]} for e in store["evidence"]],
+                      "memories": [{"id": m["id"], "text": m["text"]} for m in store["memories"]]}, indent=1)
+    mids = {m["id"] for m in store["memories"]}
+
+    def one(k: int):
+        note = f"{sid} induce-store" + (f"~s{k}" if k else "")
+        try:
+            got = _load_json(llm(STORE_INDUCE_PROMPT, msg, note)).get("rules") or []
+        except Exception as e:  # noqa: BLE001
+            return [], [f"store sample {k}: induction failed ({str(e)[:80]})"]
+        out = []
+        for r in got:
+            rule = r.get("rule") if isinstance(r, dict) else r
+            if isinstance(rule, str) and rule.strip() and not NO_RULE.search(rule):
+                ex = r.get("explains") if isinstance(r, dict) else []
+                out.append((rule.strip(), [x for x in (ex or []) if x in mids]))
+        return out, []
+
+    with ThreadPoolExecutor(max_workers=max(1, samples)) as pool:
+        res = list(pool.map(one, range(samples)))
+    return [r for got, _ in res for r in got], [e for _, errs in res for e in errs]
+
+
+def hide_rules(llm, store: dict, mode: str = "memory", samples: int = 3, **kw) -> tuple[dict, list[str]]:
+    """``store`` with its rules replaced by induced ones.
+
+    mode "memory": one rule per memory from its nearest items (induce_rules).
+    mode "store": rules from whole-store calls (``samples`` of them, merged); a memory that no
+    store rule claims to explain also gets its per-memory rule."""
+    if mode == "memory":
+        policies, errors = induce_rules(llm, store, **kw)
+        return dict(store, policies=policies), errors
+    rules, errors = induce_store_rules(llm, store, samples=samples)
+    covered = {m for _, ex in rules for m in ex}
+    rest = [m for m in store["memories"] if m["id"] not in covered]
+    policies, seen = [], set()
+    for i, (rule, _) in enumerate(rules):
+        if _norm(rule) not in seen:
+            seen.add(_norm(rule))
+            policies.append({"id": f"p_st_{i:03d}", "text": rule})
+    if rest:
+        own, errs = induce_rules(llm, store, only={m["id"] for m in rest}, **kw)
+        errors += errs
+        for p in own:
+            if _norm(p["text"]) not in seen:
+                seen.add(_norm(p["text"]))
+                policies.append(p)
     return dict(store, policies=policies), errors
