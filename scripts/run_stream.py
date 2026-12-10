@@ -96,6 +96,8 @@ def main() -> None:
     ap.add_argument("--base-url", default=None)
     ap.add_argument("--sizes", type=int, nargs="+", default=[10, 30, 63])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--sample-seed", type=int, default=0,
+                    help="re-draw BeliefGraph's sampled build calls (grounding) under another seed; baselines replay")
     ap.add_argument("--batch-size", type=int, default=25, help="memories per graph-building call")
     ap.add_argument("--run", default="stream-run")
     ap.add_argument("--budget-usd", type=float, default=2.0, help="hard cap (lyzr provider)")
@@ -188,10 +190,11 @@ def main() -> None:
     variant = variant | {"none": {}, "no-reliability": {}, "greedy": {"assignment": "greedy"},
                          "one-order": {"route_orders": 1}, "one-sample": {"samples": 1},
                          "embedding-route": {"assignment": "embedding"}}[args.ablate]
+    variant = variant | ({"sample_seed": args.sample_seed} if args.sample_seed else {})
     bg = (DecomposedBeliefGraph(cached, workers=max(1, args.workers), **variant) if args.algo == "v0.2"
           else BeliefGraph(cached))
     results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "hidden_rules": args.hidden_rules, "write_reasons": args.write_reasons, "reason_noise": args.reason_noise, "induce_mode": args.induce_mode, "induce_samples": args.induce_samples, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
-               "seed": args.seed, "batch_size": args.batch_size, "sizes": {}}
+               "seed": args.seed, "sample_seed": args.sample_seed, "batch_size": args.batch_size, "sizes": {}}
     def one_store(plan):
         k, store, comps = plan
         sid = store["scenario"]

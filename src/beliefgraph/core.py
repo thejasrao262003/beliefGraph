@@ -367,8 +367,11 @@ class DecomposedBeliefGraph(BeliefGraph):
                  adjudicate: bool = True, route_mode: str = "choose", k_verify: int = 5,
                  entity_ground: bool = False, k_ground: int = 8, conflict_mode: str = "overlap",
                  rule_parse: bool = False, read_implicit: bool = True, assignment: str = "joint",
-                 route_orders: int = 2):
+                 route_orders: int = 2, sample_seed: int = 0):
         super().__init__(llm)
+        # sample_seed > 0 re-draws every sampled build call (grounding, adjudication; the
+        # logprob routing is greedy and unaffected) under new call notes, hence new server seeds
+        self.sample_seed = sample_seed
         # ablations of v0.8 routing: "greedy" takes each memory's most likely rule on its own;
         # "embedding" takes the rules in embedding order with no model call; one option order
         # instead of the original and the reversed one
@@ -511,7 +514,8 @@ class DecomposedBeliefGraph(BeliefGraph):
         iidx = DenseIndex([(i, x["text"]) for i, x in {**facts, **mems}.items()])
 
         def sample_note(base: str, k: int) -> str:
-            return base if k == 0 else f"{base}~s{k}"  # sample 0 keeps the v0.2 cache names
+            note = base if k == 0 else f"{base}~s{k}"  # sample 0 keeps the v0.2 cache names
+            return f"{note}~seed{self.sample_seed}" if self.sample_seed else note
 
         def route(mid: str, ranked: list[str], tried: set[str], tag: str, k: int = 0) -> str | None:
             text = mems[mid]["text"]

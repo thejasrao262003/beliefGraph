@@ -269,7 +269,7 @@ def make_llm(provider: str, model: str | None = None, api_key: str | None = None
                 raise ValueError(f"{provider}: pass base_url=<server URL>")
             # whole-store baselines on self-hosted servers can take several minutes per call
             client = openai.OpenAI(api_key=_key(provider, api_key), base_url=url,
-                                   timeout=1800 if provider in SEEDED else 600)
+                                   timeout=float(os.environ.get("BELIEFGRAPH_REQUEST_TIMEOUT") or (1800 if provider in SEEDED else 600)))
         elif provider == "anthropic":
             import anthropic
 

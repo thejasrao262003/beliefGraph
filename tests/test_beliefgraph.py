@@ -698,3 +698,17 @@ def test_v08_assign_mode_routes_with_choice_probs(tfidf):
 
     g = DecomposedBeliefGraph(ProbLLM(), workers=1, samples=1, route_mode="assign").build(VIEW)
     assert g.justifications == {"m_1": [["e_1"], ["e_2"]], "m_2": [["e_3", "m_1"]]}
+
+
+def test_sample_seed_renames_only_sampled_build_calls(tfidf):
+    from beliefgraph.core import DecomposedBeliefGraph
+
+    base, seeded = [], []
+    g0 = DecomposedBeliefGraph(_v02_llm(base), workers=1, samples=1).build(VIEW)
+    g1 = DecomposedBeliefGraph(_v02_llm(seeded), workers=1, samples=1, sample_seed=2).build(VIEW)
+    assert g0.justifications == g1.justifications  # same answers, new call names (new server seeds)
+    ground0 = sorted(c for c in base if " ground" in c)
+    assert sorted(c for c in seeded if " ground" in c) == [c + "~seed2" for c in ground0]
+    assert all("~seed" not in c for c in base)
+    assert sorted(c for c in seeded if " ground" not in c and " route" not in c) == \
+        sorted(c for c in base if " ground" not in c and " route" not in c)  # reliability etc. replay
