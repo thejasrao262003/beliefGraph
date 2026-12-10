@@ -75,6 +75,8 @@ def main() -> None:
     ap.add_argument("--thinking", default="default", choices=["default", "on", "off"])
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--hidden-rules", action="store_true",
+                    help="C1 runs: replay rule induction too; rules have no gold identity, so no 'wrong rule' type")
     args = ap.parse_args()
 
     class Replay:  # cache only: any call that was not made in the run fails loudly
@@ -88,8 +90,8 @@ def main() -> None:
         def choice_probs(self, *a):
             raise RuntimeError(f"not cached: {a[-1]}")
 
-    bg = DecomposedBeliefGraph(CachedLLM(Replay(), Path("data/beliefgraph") / args.run / "raw"), workers=8,
-                               route_mode="assign")
+    cached = CachedLLM(Replay(), Path("data/beliefgraph") / args.run / "raw")
+    bg = DecomposedBeliefGraph(cached, workers=8, route_mode="assign")
     pool = [x for r in args.runs for x in load_rendered(Path("data/rendered") / r)]
     count, stale, over, harmful, failed = Counter(), Counter(), Counter(), Counter(), []
     full = Counter()  # all induced justifications at once, for reference
@@ -105,6 +107,10 @@ def main() -> None:
             gread.update({fwd[u]: UpdateReading(fwd[r.target], r.relation, r.reliability) for u, r in rd.items()})
             grule.update({fwd.get(m, m): fwd.get(p, p) for m, p in gold_rules(c["ev"]).items()})
         try:
+            if args.hidden_rules:
+                from beliefbench.hidden_rules import hide_rules
+
+                store, _ = hide_rules(cached, store, workers=8)
             g = bg.build(step_view(store, 0))
         except RuntimeError as e:
             failed.append(f"{store['scenario']}: {e}")
@@ -128,7 +134,8 @@ def main() -> None:
         for m, gsets in gj.items():
             pred = g.justifications.get(m, [])
             chosen = g.policy.get(m)
-            t = error_type(gsets, pred, None if chosen is None or m not in grule else chosen == grule[m])
+            t = error_type(gsets, pred, None if args.hidden_rules or chosen is None or m not in grule
+                           else chosen == grule[m])
             count[t] += 1
             if t == "correct":
                 continue
