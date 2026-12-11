@@ -1,0 +1,12 @@
+{
+ "note": "dossier023 ground.m_008548~s2~seed2",
+ "model": "gemma-4-12b-it",
+ "response": "```json\n{\n  \"groups\": [\n    {\n      \"all_of\": [\n        {\n          \"condition\": \"achieving an on-time arrival rate of at least 90 percent this quarter\",\n          \"item\": \"e_008101\"\n        }\n      ]\n    },\n    {\n      \"all_of\": [\n        {\n          \"condition\": \"achieving an on-time arrival rate of at least 90 percent this quarter\",\n          \"item\": null\n        },\n        {\n          \"condition\": \"holding an IATA Operational Safety Audit certification\",\n          \"item\": \"e_00ff9a\"\n        }\n      ]\n    }\n  ]\n}\n```\n\nWait, looking at the logic: The policy is (A OR B).\nA = on-time arrival rate >= 90% (e_008101)\nB = IATA Operational Safety Audit certification (e_00ff9a)\n\nSince the prompt asks to split the policy into alternatives:\nGroup 1: A\nGroup 2: B\n\nCorrected JSON structure based on \"alternatives (OR) of groups of conditions\":\n\n```json\n{\n  \"groups\": [\n    {\n      \"all_of\": [\n        {\n          \"condition\": \"achieving an on-time arrival rate of at least 90 percent this quarter\",\n          \"item\": \"e_008101\"\n        }\n      ]\n    },\n    {\n      \"all_of\": [\n        {\n          \"condition\": \"holding an IATA Operational Safety Audit certification\",\n          \"item\": \"e_00ff9a\"\n        }\n      ]\n    }\n  ]\n}\n```",
+ "usage": {
+  "note": "dossier023 ground.m_008548~s2~seed2",
+  "model": "gemma-4-12b-it",
+  "input_tokens": 1028,
+  "output_tokens": 399,
+  "seconds": 25.87
+ }
+}
