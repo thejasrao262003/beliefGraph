@@ -399,6 +399,35 @@ Every store so far came with the rules its memories were derived by. A deployed 
 
 An assistant that writes a memory does know why it wrote it, so we also tested the setting where each memory carries a one-sentence reason noted when it was written (``Because \dots''), with the rules still hidden. The note names only the route that was used, never the alternatives, and the model writes it from the facts and memories that route rests on. Rules are induced from the noted memories, and each memory also gets a rule written from its own note. BeliefGraph then reaches 0.852 on the dossiers, 0.979 on ProofWriter and 0.892 on STALE, and beats both baselines on every dataset, which see the same notes and rules (Table~\ref{tab:hidden}). On ProofWriter it scores higher than with the given rules, because the note names the exact premises and routing among 12 rules is no longer needed. On the dossiers it stays 9 points below the given-rule result: the note records one route, so a memory with two routes loses one of them. Real notes will not always be right, so we repeated the run with 30\% of the notes written from a corrupted list of items (seeded; a needed item dropped, an unrelated nearby item added, or one swapped for another; 340 of 1{,}141 notes). Every method sees the same noisy notes. BeliefGraph loses 10, 14 and 6 points (0.751, 0.835, 0.828), more than the whole-store baseline loses on the dossiers and ProofWriter, because a wrong note becomes a wrong justification and the graph trusts it. It still scores highest on all three datasets and stays above the no-note result on the dossiers and ProofWriter, but the lead is significant only on STALE against the whole-store baseline (24/8/5 stores, $p_\text{Holm}=0.003$). BeliefGraph's advantage therefore does not need a hand-written rule base, but it does need the memory's reason, either as a rule or as a note made when the memory was written, and it shrinks as those notes get worse.
 
+\subsection{Does revision help answers?}
+\label{sec:probe}
+
+\begin{table}[t]
+\caption{Probe questions with Gemma-4-12B: after the last update, one yes/no/unsure question per memory of an updated scenario, answered from the 12 nearest facts and memories. Methods differ only in how revised memories are labelled. Balanced accuracy over the gold answers, mean over stores. $^*$: BeliefGraph better than every other method, paired Wilcoxon test over stores, Holm-corrected over the nine comparisons, $p<0.001$.}
+\label{tab:probe}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Memory used & Long & PW & STALE \\
+\midrule
+BeliefGraph & \textbf{0.854}$^*$ & \textbf{0.692}$^*$ & \textbf{0.872}$^*$ \\
+Whole-store revision & 0.672 & 0.468 & 0.803 \\
+RAG revision & 0.669 & 0.486 & 0.788 \\
+Append-only (no revision) & 0.575 & 0.268 & 0.714 \\
+\midrule
+Gold revision (ceiling) & 0.938 & 0.882 & 0.964 \\
+\midrule
+Questions & 579 & 266 & 296 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Balanced accuracy over memory actions is our own metric, so we also asked whether better revision gives better answers. After the last update of each store, the model turned every memory of an updated scenario into one yes/no question a user could ask (``Is Bob young?'', ``Should you help me plan my Monday pool sessions?''), written once and shared by all methods. The question is answered from the 12 nearest facts and memories, with every fact's date and source, and the answer is ``yes'', ``no'' or ``unsure''. The gold answer follows the gold action: kept memories are ``yes'', withdrawn, superseded or recomputed ones ``no'', uncertain ones ``unsure''. Methods differ only in labels: a memory a method revised stays in memory, marked as no longer supported or uncertain, as LongMemEval favoured (Section~\ref{sec:lme}); append-only memory carries no labels, so the answering model must notice the updates among the retrieved facts itself. Retrieval ranks the unlabelled texts, so every method sees the same items.
+
+Table~\ref{tab:probe} shows the label gains carry over to answers. BeliefGraph's memory gives the best answers on all three datasets, ahead of whole-store and RAG revision by 18--22 points on the dossiers and ProofWriter and 7--8 points on STALE, and every comparison is significant ($p_\text{Holm}<0.001$). Leaving revision to question time is worst everywhere: with the updates retrieved next to an unlabelled stale conclusion, the model mostly trusts the conclusion, and on ProofWriter it answers below the 0.33 of a constant guess. Gold labels reach 0.88--0.96, so the answering step itself loses 4--12 points, and BeliefGraph's remaining gap to the ceiling (8--19 points) is its labelling errors.
+
 \subsection{Real dialogue: LongMemEval}
 \label{sec:lme}
 

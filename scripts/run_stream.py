@@ -29,6 +29,7 @@ from beliefbench.stream import gold_after, merge, step_view, touched
 from beliefgraph.cache import CachedLLM
 from beliefgraph.core import BeliefGraph, DecomposedBeliefGraph, UpdateReading, revise
 from beliefbench.hidden_rules import add_reasons, corrupt_routes, hide_rules
+from beliefbench.probe_qa import probe_store
 from beliefgraph.llm import PROVIDERS, make_llm
 from beliefgraph.prompts import BUILD_VERSION, READ_VERSION
 
@@ -76,7 +77,7 @@ def usage_of(raw_dir: Path, store_id: str) -> dict:
     out = {m: Counter() for m in ("BeliefGraph-build", "BeliefGraph-read", "LLM-direct", "LLM-RAG")}
     prefixes = (("direct", "LLM-direct"), ("rag", "LLM-RAG"), ("agentic", "LLM-agentic"),
                 ("rederive", "LLM-rederive"), ("sg", "StateGraph-style"), ("read", "BeliefGraph-read"),
-                ("induce", "Rule-induction"), ("reason", "Write-reasons"))  # also induce-store
+                ("induce", "Rule-induction"), ("reason", "Write-reasons"), ("probe", "Probe-QA"))  # also induce-store
     for f in raw_dir.glob(f"{store_id}.*.json"):
         rec = json.loads(f.read_text())
         stage = rec["note"].split(" ", 1)[1]
@@ -96,6 +97,9 @@ def main() -> None:
     ap.add_argument("--base-url", default=None)
     ap.add_argument("--sizes", type=int, nargs="+", default=[10, 30, 63])
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--probe-qa", action="store_true",
+                    help="C2: after the last update, answer a yes/no question per touched memory from each method's memory")
+    ap.add_argument("--probe-k", type=int, default=12, help="--probe-qa: items retrieved per question")
     ap.add_argument("--sample-seed", type=int, default=0,
                     help="re-draw BeliefGraph's sampled build calls (grounding) under another seed; baselines replay")
     ap.add_argument("--batch-size", type=int, default=25, help="memories per graph-building call")
@@ -194,7 +198,7 @@ def main() -> None:
     bg = (DecomposedBeliefGraph(cached, workers=max(1, args.workers), **variant) if args.algo == "v0.2"
           else BeliefGraph(cached))
     results = {"algo": args.algo, "variant": args.variant, "ablate": args.ablate, "hidden_rules": args.hidden_rules, "write_reasons": args.write_reasons, "reason_noise": args.reason_noise, "induce_mode": args.induce_mode, "induce_samples": args.induce_samples, "direct_thinking": args.direct_thinking, "direct_thinking_budget": args.direct_thinking_budget, "max_output_tokens": args.max_output_tokens, "provider": args.provider, "model": llm.model, "prompts": [BUILD_VERSION, READ_VERSION, DIRECT_STORE_VERSION],
-               "seed": args.seed, "sample_seed": args.sample_seed, "batch_size": args.batch_size, "sizes": {}}
+               "seed": args.seed, "sample_seed": args.sample_seed, "probe_qa": args.probe_qa, "probe_k": args.probe_k, "batch_size": args.batch_size, "sizes": {}}
     def one_store(plan):
         k, store, comps = plan
         sid = store["scenario"]
@@ -276,11 +280,17 @@ def main() -> None:
                 steps[-1]["StateGraph-style"] = step_score(gold, s_actions, focus)
             print(f"K={k} step {n}/{len(store['updates'])}: BG {steps[-1]['BeliefGraph']['acc_touched']:.3f} "
                   f"direct {steps[-1]['LLM-direct']['acc_touched']:.3f} (touched)", flush=True)
+        probe = None
+        if args.probe_qa and n_up:  # C2: end-task questions on the final state of each method's memory
+            versions = {"BeliefGraph": p_actions, "LLM-direct": directs[-1][0],
+                        "LLM-RAG": rags[-1][0] if rags else None, "Append-only": {}, "Gold": gold}
+            probe = probe_store(cached, step_view(store, n_up), sorted(focus), gold, versions, sid,
+                                k=args.probe_k, workers=args.workers)
         methods = [m for m in METHODS if m in steps[-1]]
         mean = {m: sum(s[m]["acc_touched"] for s in steps if m in s) / sum(m in s for s in steps) for m in methods}
         return str(k), {
             "memories": len(store["memories"]), "facts": len(store["evidence"]), "updates": len(store["updates"]),
-            "graph_unsupported": len(graph.unsupported), "mean_acc_touched": mean, "induced_rules": induced,
+            "graph_unsupported": len(graph.unsupported), "mean_acc_touched": mean, "induced_rules": induced, "probe": probe,
             "final": {m: steps[-1][m] for m in methods},
             "usage": usage_of(out / "raw", sid), "steps": steps}
 
