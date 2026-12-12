@@ -1,5 +1,6 @@
 """Offline: rule-assignment accuracy from cached v0.8 probability passes, for argmax, the full
-per-entity Hungarian assignment, and a confidence-gated assignment (memories whose top rule has
+per-entity Hungarian assignment, its variants (exact-name-set groups, capacity 2-3, a soft
+per-copy penalty), and a confidence-gated assignment (memories whose top rule has
 probability >= tau keep it; only the rest are assigned jointly, excluding rules confidently held
 in their group). No model calls.
 
@@ -23,6 +24,7 @@ from beliefgraph.prompts import ROUTE_LETTER_PROMPT  # noqa: E402
 from beliefgraph.retrieve import DenseIndex, entity_names  # noqa: E402
 
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+LAMBDAS = (0.5, 1, 2, 3, 5, 8)
 
 
 class Replay:
@@ -93,8 +95,9 @@ def main() -> None:
     s, c = merge(random.Random("0:36").sample(pool, 36), seed=0)
     sets.append(("MQuAKE 423 memories", [(s, c)], Path("data/beliefgraph/mqbig-v08-gemma-4-12b-it/raw"), "memory_policy"))
     for name, stores, raw, key in sets:
-        tot = {k: 0 for k in ("argmax", "hungarian", "gate0.5", "gate0.7", "gate0.9")}
-        n = 0
+        tot = {k: 0 for k in ("argmax", "hungarian", "nameset", "capacity2", "capacity3", "gate0.5", "gate0.7", "gate0.9",
+                              *(f"soft{lam}" for lam in LAMBDAS))}
+        n = multi = 0
         for store, comps in stores:
             gold = {}
             for comp in comps:
@@ -107,13 +110,22 @@ def main() -> None:
             if d is None:
                 continue
             texts = {m["id"]: m["text"] for m in store["memories"]}
-            picks = {"argmax": {m: max(x, key=x.get) for m, x in d.items()}, "hungarian": _assign_by_entity(d, texts)}
+            picks = {"argmax": {m: max(x, key=x.get) for m, x in d.items()}, "hungarian": _assign_by_entity(d, texts),
+                     "capacity2": _assign_by_entity(d, texts, 2), "capacity3": _assign_by_entity(d, texts, 3)}
+            picks["nameset"] = _assign_by_entity(d, texts, group="nameset")
+            for lam in LAMBDAS:
+                picks[f"soft{lam}"] = _assign_by_entity(d, texts, 8, lam)
             for tau in (0.5, 0.7, 0.9):
                 picks[f"gate{tau}"] = gated(d, texts, tau)
+            ptext = {x["id"]: x["text"] for x in store["policies"]}  # MQuAKE repeats a rule's text under several ids
             for k, p in picks.items():
-                tot[k] += sum(p.get(m) == gold[m] for m in gold)
+                tot[k] += sum(ptext.get(p.get(m)) == ptext[gold[m]] for m in gold)
             n += len(gold)
-        print(f"{name} ({n} memories): " + ", ".join(f"{k} {v / n:.3f}" for k, v in tot.items()), flush=True)
+            # how often the gold itself gives one rule two memories that share an entity name
+            names = {m: entity_names(t) for m, t in texts.items()}
+            gm = list(gold)
+            multi += sum(ptext[gold[a]] == ptext[gold[b]] and bool(names[a] & names[b]) for i, a in enumerate(gm) for b in gm[i + 1:])
+        print(f"{name} ({n} memories, {multi} same-rule same-entity gold pairs): " + ", ".join(f"{k} {v / n:.3f}" for k, v in tot.items()), flush=True)
 
 
 if __name__ == "__main__":

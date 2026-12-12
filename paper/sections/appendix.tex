@@ -33,6 +33,8 @@ Table~\ref{tab:versions} lists every variant we built. The paper's BeliefGraph i
 
 \para{Routing errors are systematic, so voting has a ceiling.} We sampled each decision three times and sent split votes to an adjudication call. On a hard subset this raised the right graphs from 73 to 78 of 93 memories. Vote share was calibrated. Split votes were wrong 8 times in 13. Unanimous ones were wrong 8 times in 80. But for most remaining wrong routes the right rule got no vote at all. Self-consistency~\cite{wang2023selfconsistency} and sample-vote-constrain pipelines such as AbsCon~\cite{chen2025abscon} would predict this. On the long dossiers every wrong rule was another memory's rule. All memories in a dossier concern the same entity. That pointed to a constraint across memories (v0.6, then v0.8) instead of more samples. Moving from votes to token probabilities let the Hungarian step trade off confidences across a group. On 36 dossiers it raised the share of correctly assigned rules from 0.791 to 0.941.
 
+\para{When one rule yields many memories.} The joint assignment lets a rule produce one memory per entity group. Groups link memories that share any name. On the dossiers this holds by construction. On MQuAKE-T it does not. One composition rule there yields many memories. They share names through common objects (``\ldots\ is Sebastian Kurz''). We re-ran the assignment offline on the cached routing probabilities of 423 MQuAKE-T memories (no new model calls). The share of memories given their gold rule falls from 0.986 with each memory's own top rule to 0.827 with the joint assignment. Letting a rule take two or three memories per group gives 0.936 and 0.960 on MQuAKE-T, but 0.836 and 0.822 on the dossiers. A per-copy penalty trades the two off and never matches both. Grouping only memories that name exactly the same entities does: 0.922 on the dossiers and 0.983 on MQuAKE-T. Our reported results use the original grouping. Exact-name groups are an option in the released code (\texttt{group="nameset"}). The script is \texttt{exp\_assign\_gate.py}.
+
 \para{Rewording the input rarely helped.} We tried summarising rules (v0.3), routing on their THEN clause (v0.7) and adding a reranker. All three lost information the router had been using. The changes that worked kept the model's decisions small and added structure around them.
 
 \para{Thinking mode was a practical trap.} In early large-store runs, Qwen3.5-9B with thinking on spent its whole 16k output budget reasoning about whole-store prompts. It returned an empty answer at 40 of 43 steps on the 143-memory store. Our parser treats an empty answer as ``keep everything''. We ran Qwen with thinking off in the ladder. Appendix~\ref{app:reasoning} gives the whole-store baseline a capped reasoning budget.
@@ -126,6 +128,36 @@ Recent history ($\sim$30k tokens) & 0.436 & 30/2 & $2\!\times\!10^{-7}$ \\
 Gemma extracts the user's facts from each session (245 per question on average). Our implicit-update reader reads each new fact against the 12 nearest stored facts. We extended it with a ``no target'' answer, since in conversation most statements are simply new. A superseded or retracted fact is marked as no longer current. A hedged one is marked as uncertain. The question is answered from the 10 facts nearest to it. It is judged with the dataset's own prompt for this category, but by Gemma instead of GPT-4o. So the numbers are not comparable to published ones. Our first design dropped revised facts and scored 0.705, below append-only memory. Six of its eight losses asked about the previous value (``what was my previous goal''). A TMS keeps beliefs it no longer holds. We did the same: each revised fact is kept and labelled with what replaced it and when. This gives 0.795 (Table~\ref{tab:lme}). The reader marked 11 of the 245 facts per question as superseded.
 
 For the conclusion study, the changed fact is the extracted fact nearest to the turn that LongMemEval's authors mark as stating the old value. 70 items had one. Facts and update readings are those of the run above, on the real later sessions. The annotators (Claude Opus 5.5 and Sonnet 5.5) saw each conclusion, the old and new evidence turns and the six later facts nearest to it. They agreed on 96\% of labels. All 57 agreed changes are on conclusions written from the changed fact. Whole-store revision and RAG keep nearly everything. They catch only 56-67\% of needed changes. Plain accuracy is 0.86 for all three methods.
+
+\section{MultiWOZ}
+\label{app:mwoz}
+
+\begin{table}[h]
+\caption{MultiWOZ 2.2, 126 test and development dialogues, 396 recommendations and bookings (80 must change). Gemma-4-12B does every step. Balanced accuracy over keep vs change, with recall of each class and a dialogue-bootstrap 95\% CI.}
+\label{tab:mwoz}
+\centering
+\tabsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Bal. & Change rec. & Keep rec. & 95\% CI \\
+\midrule
+Whole dialogue, one call & \textbf{0.853} & 0.750 & 0.956 & [0.788, 0.909] \\
+RAG, 12 nearest facts & 0.760 & 0.625 & 0.896 & [0.696, 0.821] \\
+Whole store, all extracted facts & 0.724 & 0.562 & 0.886 & [0.654, 0.787] \\
+BeliefGraph + verify & 0.709 & 0.550 & 0.867 & [0.649, 0.768] \\
+BeliefGraph, propagation only & 0.684 & 0.662 & 0.706 & [0.622, 0.743] \\
+Append-only & 0.500 & 0.000 & 1.000 & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+MultiWOZ~\cite{budzianowski2018multiwoz} (version 2.2~\cite{zang2020multiwoz22}, MIT licence) holds human-human dialogues. A user looks for restaurants, hotels, attractions or trains in Cambridge. A human clerk recommends venues from a database and makes bookings. Each user turn carries a human-annotated dialogue state. We take every clerk turn that names a database venue (up to two per turn) or confirms a booking with a reference number. Each one is a conclusion. Gold comes from the dialogue state and the database. No annotator is involved. A recommendation must change if a constraint the user had stated when it was made later takes a value that the venue does not have. The constraints are area, price, food, stars, type, parking and internet. A value of ``don't care'' at the end changes nothing. A booking must change if its day, party size, time or stay later changes. Times are compared after normalising (``1400'' equals ``14:00''). Everything else is kept. Of the 2000 test and development dialogues, 63 contain a conclusion that must change. We add 63 dialogues drawn at random from those without one.
+
+Gemma extracts the user's requirements from each user turn, with the previous clerk turn as context. The reader of Appendix~\ref{app:lme} reads each new requirement against the 12 nearest earlier ones. At each conclusion one call records which known requirements the clerk's turn relied on. BeliefGraph revises a conclusion when one of these is superseded or retracted later. The verify call and the whole-store and RAG baselines are those of the LongMemEval study. The whole-dialogue baseline sees the raw transcript and every conclusion with its turn. We ran a 20-dialogue smoke test first. It led to one fix in the gold: a booking without a named venue now belongs to the domain the user booked most recently. The method was not changed. The full run made 3555 calls and cost under US\$2.
+
+The dialogues are short: 17 turns and 12 extracted requirements on average. One call over the transcript wins clearly (Table~\ref{tab:mwoz}). It beats BeliefGraph + verify by 0.14 [0.06, 0.22] and RAG by 0.09 [0.01, 0.17]. Propagation missed 27 of the 80 needed changes. For 9 the reader linked no later requirement to an earlier one. These are mostly implicit changes such as ``how about Indian?'' after a Tuscan request. For 7 the reason call listed no requirement. For 11 the update was read against a requirement the conclusion had not listed. All 93 false revisions follow a superseded requirement the venue did not depend on, such as a changed day under a restaurant recommendation. Extraction loses the clerk's side of the conversation, which the transcript keeps. This matches the small-store result of Fig.~\ref{fig:scale}: below a few dozen memories, one call over everything is as good or better.
 
 \section{Error types}
 \label{app:errors}

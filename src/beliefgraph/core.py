@@ -125,11 +125,18 @@ def _tie_rank(memory_text: str, policy_text: str) -> float:
     return -len(a & b) / (len(a) or 1)
 
 
-def _assign_by_entity(dists: dict[str, dict[str, float]], texts: dict[str, str]) -> dict[str, str]:
+def _assign_by_entity(dists: dict[str, dict[str, float]], texts: dict[str, str], capacity: int = 1,
+                      penalty: float = 0.0, group: str = "union") -> dict[str, str]:
     """Memories that share an entity name form a group; within a group each memory gets one
-    policy and a policy goes to at most one memory, maximising the summed log-probability
-    (Hungarian algorithm). A group with more memories than candidate policies leaves the rest
-    on their own most likely policy."""
+    policy and a policy goes to at most ``capacity`` memories, maximising the summed
+    log-probability (Hungarian algorithm over ``capacity`` copies of each policy). The j-th copy
+    of a policy (j from 0) costs ``penalty * j`` extra nats, so a policy takes a further memory
+    only when that memory prefers it by more than a factor exp(penalty * j). A group with more
+    memories than policy slots leaves the rest on their own most likely policy.
+
+    ``group="union"`` links memories that share any entity name (transitively); ``"nameset"``
+    groups only memories that name exactly the same entities, which leaves a rule free to produce
+    many memories that merely share an object (MQuAKE: "... of X is Sebastian Kurz")."""
     import math
 
     from scipy.optimize import linear_sum_assignment
@@ -144,9 +151,9 @@ def _assign_by_entity(dists: dict[str, dict[str, float]], texts: dict[str, str])
             x = parent[x]
         return x
 
-    first: dict[str, str] = {}
+    first: dict = {}
     for m in ids:
-        for n in names[m]:
+        for n in ([frozenset(names[m])] if group == "nameset" else names[m]):
             if n in first:
                 parent[find(m)] = find(first[n])
             else:
@@ -156,10 +163,12 @@ def _assign_by_entity(dists: dict[str, dict[str, float]], texts: dict[str, str])
         groups.setdefault(find(m), []).append(m)
     out = {m: max(dists[m], key=dists[m].get) for m in ids if dists[m]}
     for ms in groups.values():
-        rules = sorted({p for m in ms for p in dists[m]})
+        base = sorted({p for m in ms for p in dists[m]})
+        rules = base * capacity
         if len(ms) < 2 or not rules:
             continue
-        cost = [[-math.log(dists[m].get(p, 0.0) + 1e-9) for p in rules] for m in ms]
+        cost = [[-math.log(dists[m].get(p, 0.0) + 1e-9) + penalty * (j // len(base)) for j, p in enumerate(rules)]
+                for m in ms]
         for r, c in zip(*linear_sum_assignment(cost)):
             out[ms[r]] = rules[c]
     return out
