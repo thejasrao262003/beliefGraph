@@ -712,3 +712,13 @@ def test_sample_seed_renames_only_sampled_build_calls(tfidf):
     assert all("~seed" not in c for c in base)
     assert sorted(c for c in seeded if " ground" not in c and " route" not in c) == \
         sorted(c for c in base if " ground" not in c and " route" not in c)  # reliability etc. replay
+
+
+def test_mem0_json_trim_keeps_the_first_object_only():
+    import sys
+    sys.path.insert(0, "scripts")
+    from run_mem0 import first_json
+
+    assert first_json('{"facts": ["a"]}\n\nNote: done.') == '{"facts": ["a"]}'
+    assert first_json('```json\n{"memory": [{"id": "0"}]}\n```') == '{"memory": [{"id": "0"}]}'
+    assert first_json("I cannot help with that.") == "I cannot help with that."

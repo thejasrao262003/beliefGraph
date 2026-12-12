@@ -34,11 +34,37 @@ from beliefbench.schema import Action  # noqa: E402
 from beliefbench.stream import gold_after, merge, touched  # noqa: E402
 
 
-def _init_process(root: str) -> None:
-    """Each worker process gets its own Mem0 home (Mem0 keeps a process-wide local Qdrant there)."""
+def first_json(text: str) -> str:
+    """The first complete JSON object in ``text`` (code fences and trailing prose dropped); the
+    text unchanged if there is none."""
+    t = str(text or "")
+    start = t.find("{")
+    if start < 0:
+        return t
+    try:
+        _, end = json.JSONDecoder().raw_decode(t[start:])
+    except ValueError:
+        return t
+    return t[start : start + end]
+
+
+def _init_process(root: str, json_trim: bool = False) -> None:
+    """Each worker process gets its own Mem0 home (Mem0 keeps a process-wide local Qdrant there).
+    With ``json_trim``, Mem0's LLM replies are cut to their first JSON object: some models (Granite)
+    append text after valid JSON, which Mem0's parser rejects; trimming can only help Mem0."""
     d = Path(root) / f"mem0home-{os.getpid()}"
     d.mkdir(parents=True, exist_ok=True)
     os.environ["MEM0_DIR"] = str(d)
+    if json_trim:
+        import mem0.llms.vllm as vllm_llm
+
+        orig = vllm_llm.VllmLLM.generate_response
+
+        def trimmed(self, *a, **k):
+            out = orig(self, *a, **k)
+            return first_json(out) if isinstance(out, str) else out
+
+        vllm_llm.VllmLLM.generate_response = trimmed
 
 
 def wait_for_server(base_url: str, key: str, timeout_s: int = 1200) -> None:
@@ -137,6 +163,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--store-workers", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None, help="first N stores only (smoke test)")
+    ap.add_argument("--json-trim", action="store_true",
+                    help="cut Mem0's LLM replies to their first JSON object (for models that append text)")
     ap.add_argument("--run", required=True)
     args = ap.parse_args()
     try:
@@ -164,7 +192,7 @@ def main() -> None:
     log.touch()
     root = Path(tempfile.mkdtemp(prefix="mem0-"))
     wait_for_server(args.base_url, os.environ["BELIEFGRAPH_VLLM_KEY"])
-    results = {"method": "Mem0 (mem0ai 1.0.5)", "model": args.model, "sizes": {}}
+    results = {"method": "Mem0 (mem0ai 1.0.5)", "model": args.model, "json_trim": args.json_trim, "sizes": {}}
     prev = out / "results.json"
     if prev.exists():  # resume: keep finished stores (these runners have no call cache)
         done = json.loads(prev.read_text()).get("sizes", {})
@@ -174,7 +202,7 @@ def main() -> None:
     from concurrent.futures import ProcessPoolExecutor
     from functools import partial
 
-    with ProcessPoolExecutor(max_workers=args.store_workers, initializer=_init_process, initargs=(str(root),)) as pool_:
+    with ProcessPoolExecutor(max_workers=args.store_workers, initializer=_init_process, initargs=(str(root), args.json_trim)) as pool_:
         for key, entry in pool_.map(partial(run_store, args=args, root=root, log=log), plans):
             results["sizes"][key] = entry
             (out / "results.json").write_text(json.dumps(results, indent=1, default=str))

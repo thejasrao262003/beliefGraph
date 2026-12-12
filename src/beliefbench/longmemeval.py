@@ -163,10 +163,9 @@ def recent_history(sessions: list, max_chars: int) -> list[str]:
     return [x for lines in keep for x in lines]
 
 
-def run_item(llm, item: dict, distractors: int, k_answer: int = 10, workers: int = 8,
-             history_chars: int = 120_000) -> dict:
-    from beliefgraph.retrieve import DenseIndex
-
+def build_store(llm, item: dict, distractors: int, workers: int = 8) -> tuple[list, list[dict], list[dict], list[str]]:
+    """(sessions, facts, revision events, errors): every session's facts in date order, each new
+    fact read against the facts stored before it (superseded / uncertain status set in place)."""
     qid = item["question_id"]
     sessions = pick_sessions(item, distractors)
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -189,6 +188,15 @@ def run_item(llm, item: dict, distractors: int, k_answer: int = 10, workers: int
                 byid[target]["status"] = "uncertain" if relation == "hedges" else "superseded"
                 byid[target]["replaced_on"], byid[target]["replaced_by"] = f["observed"], f["text"]
         store += new
+    return sessions, store, events, errors
+
+
+def run_item(llm, item: dict, distractors: int, k_answer: int = 10, workers: int = 8,
+             history_chars: int = 120_000) -> dict:
+    from beliefgraph.retrieve import DenseIndex
+
+    qid = item["question_id"]
+    sessions, store, events, errors = build_store(llm, item, distractors, workers)
     today = item["question_date"]
     q = item["question"]
 
