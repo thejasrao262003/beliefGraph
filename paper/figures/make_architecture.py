@@ -126,7 +126,7 @@ R1, R2, PH = 44, 296, 192
 
 # ---------------------------------------------------------------- write time
 t(40, 31, '<tspan font-weight="bold" letter-spacing="0.6">WRITE TIME</tspan>'
-          '<tspan dx="12" fill="#555555">once per new memory · a few small calls, about 4–5k input tokens, paid once</tspan>',
+          '<tspan dx="12" fill="#555555">once per new memory · a few small calls, about 4-5k input tokens, paid once</tspan>',
   size=12.5)
 (x0, w0), (x1, w1), (x2, w2), (x3, w3), (x4, w4) = COLS
 y = R1
