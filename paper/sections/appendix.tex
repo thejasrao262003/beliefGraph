@@ -1,0 +1,167 @@
+\section{What we tried}
+\label{app:tried}
+
+\begin{widetable}[h]
+\caption{Variants in the order we built them. Scores are balanced accuracy unless marked; ``touched'' is plain accuracy on memories of scenarios that received an update. Development runs, made before the stream-date fix (Appendix~\ref{app:data}).}
+\label{tab:versions}
+\centering
+\tabsize
+\begin{tabular}{@{}p{0.11\linewidth}p{0.5\linewidth}p{0.31\linewidth}@{}}
+\toprule
+Version & Change & Effect \\
+\midrule
+v0 & One call builds the whole graph; one call reads all updates & Opus 0.990 accuracy, small stores \\
+v0.1 & Retry and report unsupported memories & Basis for Table~\ref{tab:small} \\
+v0.2 & Per memory: route among 12 rules, ground on 16 items; read each update on 5 facts & Qwen-9B, 143 mem.: touched 0.749$\to$0.864 \\
+read-v2 & Relation from the assertion, not the source & 0.864$\to$0.932 touched \\
+v0.3 & Route on a gives/requires summary of each rule & First pick 41$\to$35 of 45; \textbf{off} \\
+v0.4 & 3 seeded samples, vote; adjudicate split votes & 0.932$\to$0.947 touched \\
+v0.5 & Yes/no routing and name-filtered grounding for sub-4B models & Worse for 9B/4B; \textbf{off} \\
+v0.6 & One rule per entity: losers re-routed & Qwen-9B dossiers 0.751$\to$0.797 \\
+v0.7 & Route on the rule's THEN clause & Gemma dossiers 0.846$\to$0.824; \textbf{off} \\
+v0.8 & Probability routing + Hungarian assignment & Gemma dossiers 0.846$\to$0.935 \\
+reader v3 & Implicit updates, 12 candidate facts & STALE (v1 stores) 0.658$\to$0.788 \\
+\midrule
+\multicolumn{3}{@{}p{0.97\linewidth}@{}}{\textbf{Also off:} overlap-conflict re-routing (fired once in 93 memories, changed nothing); a 4B reranker (ranked the right rule first less often than Gemma's own choice); 0--10 relevance scores; a confidence gate on the assignment.}\\
+\bottomrule
+\end{tabular}
+\end{widetable}
+
+Table~\ref{tab:versions} lists every variant we built; the paper's BeliefGraph is v0.8 with reader v3. Three lessons came out of this sequence.
+
+\para{One call per graph does not scale.} v0 asked the model to write the whole justification graph in one call. Claude Opus 5.5 did this almost perfectly on stores of 3--12 memories (justification-set F1 0.994). On merged stores of 143 memories, Qwen3.5-9B with one call per batch of 25 memories reached 0.749 touched accuracy, about the same as giving it the whole store. Splitting the work into one routing and one grounding decision per memory, each over a short candidate list, was the largest single gain.
+
+\para{Routing errors are systematic, so voting has a ceiling.} Sampling each decision three times and sending split votes to an adjudication call raised the right graphs from 73 to 78 of 93 memories on a hard subset. Vote share was calibrated: split votes were wrong 8 times in 13, unanimous ones 8 times in 80. But for most remaining wrong routes the right rule got no vote at all, as self-consistency~\cite{wang2023selfconsistency} and sample-vote-constrain pipelines such as AbsCon~\cite{chen2025abscon} would predict. On the long dossiers every wrong rule was another memory's rule, because all memories in a dossier concern the same entity. That pointed to a constraint across memories (v0.6, then v0.8) rather than more samples. Moving from votes to token probabilities let the Hungarian step trade off confidences across a group; on 36 dossiers it raised the share of correctly assigned rules from 0.791 to 0.941.
+
+\para{Rewording the input rarely helped.} Summarising rules (v0.3), routing on their THEN clause (v0.7) and adding a reranker all lost information the router had been using. The changes that worked kept the model's decisions small and added structure around them.
+
+\para{Thinking mode was a practical trap.} In early large-store runs, Qwen3.5-9B with thinking on spent its whole 16k output budget reasoning about whole-store prompts and returned an empty answer at 40 of 43 steps on the 143-memory store, which our parser treats as ``keep everything''. We ran Qwen with thinking off in the ladder and give the whole-store baseline a capped reasoning budget in Appendix~\ref{app:reasoning}.
+
+\section{Small stores and frontier models}
+\label{app:small}
+
+\begin{table}[h]
+\caption{63 small scenarios, 301 memories, all updates at once. Exact-action accuracy; paired difference with scenario-bootstrap 95\% CI and exact McNemar test.}
+\label{tab:small}
+\centering
+\tabsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccll@{}}
+\toprule
+Model & BG & Whole & Difference [95\% CI] & $p$ \\
+\midrule
+Claude Opus 5.5 & 0.993 & 0.993 & \phantom{+}0.000 & 1.0 \\
+Claude Haiku 5.5 & 0.980 & 0.917 & +0.063 [0.013, 0.120] & $3\!\times\!10^{-4}$ \\
+Qwen3.5-9B & 0.970 & 0.834 & +0.136 [0.067, 0.210] & $1\!\times\!10^{-8}$ \\
+\midrule
+\multicolumn{5}{@{}l}{Gold graph, no LLM: direct only 0.674; naive cascade 0.528} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Table~\ref{tab:small} is where we started. On small stores a frontier model gets nothing from the graph: Opus makes the same predictions with and without it. Two rule-based floors over the gold graph show the task is not trivial: \emph{naive cascade}, which withdraws every descendant, over-invalidates 37\% of memories that should stay, and \emph{direct only}, which revises the named fact alone, leaves every derived conclusion stale. Haiku given the whole store leaves 11\% of revising memories stale against 2\% with BeliefGraph and recalls 63\% of the uncertain cases against 95\%; its largest losses come where every alternative support must be checked before a conclusion can go. Qwen3.5-9B builds imperfect graphs (justification-set F1 0.82), yet propagation over them beats its direct judgement in every scenario family; with the gold graph it reaches 0.993. These are the only runs with closed models; they appear nowhere else in the paper.
+
+\section{Data and label check}
+\label{app:data}
+
+Our own scenarios are generated from a sampled justification structure, labelled by a deterministic labeller that we differentially tested against Veritas-TMS, and rendered to text by Gemini 3.5 Flash. Rendered scenarios pass automatic leak and consistency checks and a review. ProofWriter uses depth-5 theories with natural-language rules, open-world without negation. STALE stores are packed so that no update has two plausible targets. MQuAKE-T facts and rules are deduplicated within each store. An early version of our stream builder dated updates from a fixed day, so in four long dossiers an update arrived before the fact it changes and was ignored by every method; all reported results use the corrected streams. A datasheet ships with the data. MQuAKE (MIT), STALE (CC BY 4.0) and LongMemEval (MIT) are used under their licences; the ProofWriter release states no licence, and we use it for research as published by its authors.
+
+\para{Label check.} We could not recruit human annotators, so two LLM annotators (Claude Opus 5.5 and Claude Sonnet 5.5), each working alone from written instructions prepared for people, labelled a 180-item packet drawn from all four datasets. It holds 120 justifications, half of them corrupted by dropping a needed fact, adding an irrelevant one or swapping one for a fact about something else; for each, the annotator says whether the facts establish the memory under the rule and whether every fact is needed. It also holds 60 updates paired with a stored fact, labelled as retracting, superseding, hedging or unrelated. Agreement is high (Cohen's $\kappa$ 0.98 and 0.96 on the two justification questions, 0.93 on updates), and both annotators accept every uncorrupted gold justification. Of the 40 updates paired with their gold target, both accept the gold reading in 31. Five of the nine exceptions are updates from unverified sources that both call hedges; our gold records what the update says and leaves doubt about the source to the reliability step, so these reflect the instructions rather than the labels. The other four are implicit STALE updates whose reading is open to argument, such as a hand injury taken to supersede a guitar-practice plan, so the STALE results carry some label noise.
+
+\section{Baseline details}
+\label{app:baselines}
+
+Whole-store and RAG prompts share the label definitions given to BeliefGraph's components. Agentic RAG starts from the 8 nearest items and may request up to three more rounds of 4 items. Re-derive asks, for each memory, whether it still follows from its 8 nearest items and 4 nearest rules; its cost grows with the store. For the StateGraph-style baseline, a first version that showed the model no rules when linking linked only 6\% of ProofWriter memories to the facts they rest on and scored 0.504; giving it the same 4 nearest rules BeliefGraph sees raised that to 55\% and the score to 0.629, and we report that version. Mem0 1.0.5 stores the facts, memories and rules as existing memories, and each update arrives as a user message. Graphiti 0.31.2 (FalkorDB Lite backend) ingests everything as episodes. Both share BeliefGraph's model server and embedder.
+
+\begin{table}[h]
+\caption{Memory systems on MQuAKE-T with Gemma-4-12B, and Mem0 with a second model. Balanced accuracy.}
+\label{tab:memsys}
+\centering
+\tabsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Dataset & BG & Whole & RAG & Mem0 & Graphiti \\
+\midrule
+MQuAKE-T, $\sim$12 mem. & 0.963 & \textbf{0.984} & 0.725 & 0.594 & -- \\
+MQuAKE-T, 140 mem. & \textbf{0.988} & 0.717 & 0.642 & 0.533 & 0.538 \\
+MQuAKE-T, 443 mem. & \textbf{0.961} & 0.500 & 0.646 & 0.532 & -- \\
+\midrule
+Granite-4.1-8B, long / PW / STALE & 0.835 / 0.856 / 0.777 & & & 0.540 / 0.505 / 0.560 & \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Mem0 does better on STALE and the small MQuAKE stores (38--47\% of updates touch a conclusion), where a plan rests on a single fact and is often worded like it, so similarity search finds it. Granite-4.1-8B appends text after valid JSON, which Mem0's parser rejects, so for the Granite run we cut Mem0's replies to their first JSON object; this can only help Mem0. Two other second models did not work: Llama-3.1-8B refused Mem0's fact-extraction prompt on most updates (``I cannot verify unsubstantiated rumors''), and under Graphiti's structured-output calls Granite generated until the token limit, so Graphiti has no second model.
+
+\section{Reasoning mode}
+\label{app:reasoning}
+
+We reran the whole-store baseline on Qwen3.5-9B with thinking on. Left alone, the model reasoned past 8k tokens without answering on all 14 long-dossier updates we tried, so we used budget forcing~\cite{muennighoff2025s1}: the model thinks for up to 4k tokens, then the reasoning is closed and it must answer. The budget was reached on 86\% of updates. On STALE, the reasoning baseline finds implicit targets better than our reader, which sees 12 candidates without thinking: 39\% of revisable memories stay stale with BeliefGraph against 25\% for the reasoning baseline. On a phone or laptop, generated tokens are the slow part, and the reasoning baseline generates about 4k per update.
+
+\section{LongMemEval}
+\label{app:lme}
+
+\begin{table}[h]
+\caption{LongMemEval S, the 78 knowledge-update questions, Gemma-4-12B for every step and as judge. Accuracy; W/L: questions BeliefGraph answers correctly and the other method does not, and the reverse; $p$: exact McNemar test.}
+\label{tab:lme}
+\centering
+\tabsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Memory used to answer & Acc. & W/L & $p$ \\
+\midrule
+BeliefGraph, revised facts kept and labelled & \textbf{0.795} & -- & -- \\
+BeliefGraph, current facts only & 0.705 & 9/2 & 0.065 \\
+Append-only facts with dates & 0.756 & 5/2 & 0.45 \\
+Recent history ($\sim$30k tokens) & 0.436 & 30/2 & $2\!\times\!10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+Gemma extracts the user's facts from each session (245 per question on average), and each new fact is read against the 12 nearest stored facts by our implicit-update reader, extended with a ``no target'' answer, since in conversation most statements are simply new. A superseded or retracted fact is marked as no longer current, a hedged one as uncertain. The question is answered from the 10 facts nearest to it, judged with the dataset's own prompt for this category but by Gemma, not GPT-4o, so the numbers are not comparable to published ones. Our first design dropped revised facts and scored 0.705, below append-only memory; six of its eight losses asked about the previous value (``what was my previous goal''). Keeping revised facts, labelled with what replaced them and when, as a TMS keeps beliefs it no longer holds, gives 0.795 (Table~\ref{tab:lme}). The reader marked 11 of the 245 facts per question as superseded.
+
+For the conclusion study, the changed fact is the extracted fact nearest to the turn LongMemEval's authors mark as stating the old value; 70 items had one. Facts and update readings are those of the run above, on the real later sessions. The annotators (Claude Opus 5.5 and Sonnet 5.5) saw each conclusion, the old and new evidence turns and the six later facts nearest to it; they agreed on 96\% of labels, and all 57 agreed changes are on conclusions written from the changed fact. Whole-store revision and RAG keep nearly everything and catch only 56--67\% of needed changes; plain accuracy is 0.86 for all three methods.
+
+\section{Error types}
+\label{app:errors}
+
+\begin{widetable}[h]
+\caption{Error types of induced justifications, pooled over the six models. Mem.: share of memories whose justification has that error. St., Ov.: share of all stale and over-invalidated memory-steps caused when that one justification is swapped into the gold graph. Expected: the direction propagation predicts (S stale, O over-invalidation). Other: AND read as OR and missing premise. Correct justifications: 64.0\% (long), 42.1\% (ProofWriter), 81.4\% (STALE).}
+\label{tab:errtypes}
+\centering
+\tabsize
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lc ccc ccc ccc@{}}
+\toprule
+& & \multicolumn{3}{c}{Long dossiers} & \multicolumn{3}{c}{ProofWriter} & \multicolumn{3}{c}{STALE v2} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+Error type & Exp. & Mem. & St. & Ov. & Mem. & St. & Ov. & Mem. & St. & Ov. \\
+\midrule
+No support & S & 2.2 & 12 & 0 & 8.2 & 29 & 0 & 2.0 & 52 & 0 \\
+Wrong rule & S/O & 22.0 & 76 & 56 & 34.0 & 47 & 52 & 4.5 & 24 & 18 \\
+Missing alternative & O & 1.6 & 0 & 9 & 2.0 & 0 & 7 & 0.0 & 0 & 0 \\
+Extra alternative & S & 1.7 & 1 & 0 & 2.4 & 3 & 0 & 2.4 & 16 & 0 \\
+OR read as AND & O & 2.2 & 0 & 22 & 0.1 & 0 & 0 & 0.0 & 0 & 0 \\
+Extra premise & O & 2.2 & 3 & 5 & 5.1 & 1 & 31 & 9.2 & 8 & 76 \\
+Wrong premise & S/O & 3.7 & 6 & 9 & 5.3 & 18 & 10 & 0.5 & 0 & 5 \\
+Other & S & 0.4 & 1 & 0 & 0.7 & 1 & 0 & 0.0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{widetable}
+
+We compared each induced justification with gold, classified the difference (Table~\ref{tab:errtypes}), swapped that one justification into the gold graph and replayed every update with gold readings. On STALE, where every plan rests on one statement, the main error is an extra premise: the model adds a statement the plan does not need, and the plan is revised when that statement changes. Between 45\% and 49\% of wrong justifications change no decision at all, because the premises they get wrong are never updated. On the 45-memory stream, justification-set F1 falls from 0.72 (Qwen3.5-9B) and 0.67 (4B) to 0.30 (Phi-4-mini), 0.21 (2B) and 0.17 (0.8B); the 0.8--4B models pick the right rule among 12 candidates 24--61\% of the time, against 62\% for the embedding's top match.
+
+\section{Compute, LLM use and broader impact}
+\label{app:compute}
+
+\para{Compute.} All open models ran unmodified under vLLM on rented single GPUs (NVIDIA L40S 48\,GB or H100 80\,GB) in serverless containers. The experiments added for this version (extra seeds, probe questions, latency, the second Mem0 model and the LongMemEval conclusion study) cost about US\$26 of GPU time. Earlier development runs, including the variants of Appendix~\ref{app:tried} and the six-model ladder, ran on the same kind of setup; we did not track their cost precisely, and failed or superseded runs used more compute than the runs reported. Embedding, propagation, statistics and the Mem0 and Graphiti clients ran on a laptop CPU. Building the graph costs 8--11\,s of L40S time per memory; reading an update about 1.2\,s.
+
+\para{LLM use.} LLMs are part of the method and the evaluation: small open models make every BeliefGraph and baseline call; Gemini 3.5 Flash rendered our generated scenarios to text; Claude models appear as subjects only in Appendix~\ref{app:small}, and as annotators in the label checks (Appendices~\ref{app:data} and~\ref{app:lme}). An LLM coding assistant helped write code and edit the text. Every number in the paper is produced by released scripts from the cached model calls.
+
+\para{Broader impact.} Memory that forgets stale conclusions makes assistants less likely to act on outdated information about a user, such as an old address or a cancelled benefit, and running it on small local models keeps that memory on the user's device. The same machinery records why an assistant believes things about a person, which raises the stakes of a memory store leaking; justification records should be protected and deletable like the memories themselves. Wrong justifications cause errors in both directions: a stale conclusion kept, or a valid one withdrawn. Deployments should surface uncertain and recomputed memories to the user rather than act on them silently.
